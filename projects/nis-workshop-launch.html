@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIS Workshop Launch | Travis Ray</title>
+  <meta name="description" content="A Claude skill that posts new Nebraska Innovation Studio workshops to two university systems.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Travis Ray</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="nis-skill-tree.html">NIS Skill Tree</a>
+        <a href="committee.html">The Committee</a>
+        <a href="nis-workshop-launch.html" aria-current="page">Workshop Launch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="breadcrumb"><a href="../index.html">Projects</a> / NIS Workshop Launch</p>
+
+    <section class="hero" style="padding-top: 24px;">
+      <p class="eyebrow">Custom skill &middot; 960 Agents</p>
+      <h1>NIS Workshop Launch</h1>
+      <p class="lede">
+        A Claude skill that takes a new Nebraska Innovation Studio workshop from its
+        marketplace listing and fills in the two other places it has to appear: the
+        studio's internal Studio Manager and the university events calendar.
+      </p>
+    </section>
+
+    <section aria-labelledby="problem">
+      <h2 id="problem" style="margin-top: 0;">The problem</h2>
+      <p>
+        Every new workshop at NIS has to be entered by hand in three systems that
+        don't talk to each other. The built-in export from Studio Manager to the
+        university calendar is broken, so staff were copying the same title,
+        description, dates, image and contact details into each form one at a time.
+      </p>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="feature-list">
+        <li><strong>Read the listing.</strong> Once I say the marketplace listing is live, the agent reads the public page for the title, dates, price, description, location and image.</li>
+        <li><strong>Ask for the rest.</strong> It asks only for what the listing doesn't show, such as capacity, trainer, and which machines to reserve.</li>
+        <li><strong>Fill both forms.</strong> It fills Studio Manager and the university calendar in my own signed-in browser, using the rules each site needs.</li>
+        <li><strong>Hand back.</strong> It lists every value it entered, flags anything it guessed, and leaves the final submit to me.</li>
+        <li><strong>Learn.</strong> After I submit, it updates a launch tracker and adds any new instruction to the skill so the next run follows it.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="guardrails">
+      <h2 id="guardrails">Guardrails I built in</h2>
+      <ul class="feature-list">
+        <li><strong>A person always submits.</strong> University sign-in can time out mid-submit and wipe a form, so the agent never clicks the final button.</li>
+        <li><strong>No passwords.</strong> It works only in sessions I've already signed into, and stops to ask me if a sign-in page appears.</li>
+        <li><strong>Fresh approval each time.</strong> Choices like sending a workshop to the main university calendar need my go-ahead for that workshop, not a standing rule.</li>
+        <li><strong>Hands off the risky settings.</strong> It never touches the option that grants long-term tool authorization, and flags borderline machine choices instead of guessing.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="details">
+      <h2 id="details">Details that made it work</h2>
+      <ul class="feature-list">
+        <li><strong>Site-specific rules.</strong> Multi-day workshops become one event per session in Studio Manager but stay one recurring event on the calendar, as staff asked.</li>
+        <li><strong>Image upload workaround.</strong> Neither form accepts a file the agent can pick from disk, so it reads the image from the marketplace page, shrinks it and loads it into each form directly.</li>
+        <li><strong>Tested on real launches.</strong> Used end to end on three real workshops in fall 2026: a two-part wood lathe class, an arcade console build and a quilted holiday bow.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="learned">
+      <h2 id="learned">What I learned</h2>
+      <p class="todo">Placeholder: reflection on automating a real staff workflow and where the human stays in the loop.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Travis Ray &middot; University of Nebraska-Lincoln</div>
+  </footer>
+</body>
+</html>
