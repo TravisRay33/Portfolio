@@ -78,25 +78,66 @@
 
     <section aria-labelledby="why">
       <h2 id="why">Why I built it</h2>
-      <p class="todo">
-        Placeholder: the problem at NIS this solves, who it's for, and what
-        success looks like.
+      <p>
+        At Nebraska Innovation Studio (NIS) our interns are mostly siloed in one
+        area, so a woodshop intern rarely learns the 3D printers unless they ask out
+        of personal interest. We also had no shared record of who could do what on
+        each machine. The main signal was who got scheduled to teach the entry-level
+        safety trainings, and when an intern graduated their skills left with them.
+      </p>
+      <p>
+        I wanted a tool that gives interns a visible path to grow across areas, lets
+        staff see which machines are covered by only one or two people, and keeps that
+        knowledge in a shared record instead of in people's heads. The idea came from
+        reading the ATLASS paper (Sharp et al., 2026), which showed that a gamified
+        skill system is practical for a makerspace about our size. Our version is built
+        for 10 to 20 interns and staff, starting with six areas of the studio.
       </p>
     </section>
 
     <section aria-labelledby="agents">
       <h2 id="agents">How agents were used</h2>
-      <p class="todo">
-        Placeholder: how AI agents helped design, build or run the project, and
-        which course ideas it draws on.
+      <p>
+        I built the Skill Tree with Claude acting as both a design partner and a
+        developer, and we worked through the 10(D) 8(Re) framework (Olmanson et al.,
+        2026) one stage at a time. In the early stages (Detect, Deconstruct, and
+        Define) Claude mostly asked questions and I answered them. For example, in
+        Describe A it asked about user roles, tier definitions, and the unlock rule.
+        My answers became the Bronze, Silver, and Gold model, where every tier ends in
+        a teaching capstone because teaching is a core part of an NIS intern's job.
+        By Describe B I flipped it around and asked Claude to draft first so I could
+        react.
+      </p>
+      <p>
+        In the Develop stage Claude built the prototype, the Supabase database and
+        sign-in, and the GitHub and Netlify setup, and it tested each change in a
+        headless browser before I saw it. Moreover, I had it keep a running process
+        log of what I prompted, what it asked, and what it created at each stage. I
+        still handled the parts that needed a person: setting up Supabase and Netlify,
+        creating accounts, and bringing my boss's feedback back into the design. One
+        of those was my boss asking us to stay off UNL systems, which is why the site
+        lives on Netlify with NIS usernames instead of university sign-in.
       </p>
     </section>
 
     <section aria-labelledby="learned">
       <h2 id="learned">What I learned</h2>
-      <p class="todo">
-        Placeholder: reflection on the process, what worked, what didn't, and
-        what you'd do next.
+      <p>
+        The biggest thing I learned is that the framework kept me from jumping
+        straight to code. We spent the first five stages on decisions (who the users
+        are, what a tier means, what happens when a skill is 'retired'), so by the time
+        Claude wrote code most of the hard questions were already answered. This made
+        the build itself go quickly, though it still needed me in the loop. For example,
+        adding people first failed with an edge function error, and the fix turned out
+        to be a typo in the function name that I found myself.
+      </p>
+      <p>
+        I also noticed some weak spots. Multiple-choice questions from the agent are
+        fast, but I think they can anchor my answers to the options it offers.
+        Additionally, every decision so far came from me and my boss, so the tree has no
+        intern voice in it yet. The next stages of the framework (Dog Food, Deliver,
+        and Discover) are where interns actually test it, and I expect that is where
+        the design will change the most.
       </p>
     </section>
   </main>
