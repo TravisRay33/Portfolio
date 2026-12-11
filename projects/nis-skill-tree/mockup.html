@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIS Skill Tree preview</title>
+<meta name="claude:search" content="A clickable preview of an internal makerspace skill tree site. Pick an area to see Bronze, Silver and Gold tiers with required skills, electives and capstones, switch between sample users, and browse profile, approvals, coverage and growth views. Works like a game-style skill tree or microcredential tracker.">
+<style>
+:root{
+  /* UNL web framework (WDN 6.1) light tokens + Nebraska Innovation Campus cool grey */
+  --bg:#fefdfa; --panel:#ffffff; --ink:#232323; --muted:#6a6a68; --line:#e3e3e2;
+  --accent:#d00000; --accent-hover:#9d0000; --accent-ink:#ffffff; --soft:#f5f5f5;
+  --nic-grey:#616265; --nic-grey-light:#efeff0; --nic-grey-line:#dfe0e0;
+  --bronze:#b5793f; --bronze-soft:#f5e9dc;
+  --silver:#8d98a4; --silver-soft:#eceff2;
+  --gold:#d2a21c; --gold-soft:#fbf2d6;
+  --pending:#e08a00; --ok:#2e8b57; --warn:#e3a008; --bad:#d64545; --cov0:#e05252; --cov1:#f0953a; --cov2:#f2cf4a; --cov3:#56b37a;
+  --locked:#d9d7d2; --node-bg:#ffffff; --halo:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#232323; --panel:#2e2e2d; --ink:#fefdfa; --muted:#c7c8ca; --line:#414140; --soft:#383837; --nic-grey:#414140;
+    --bronze-soft:#3a2c1f; --silver-soft:#2c3036; --gold-soft:#3a3218; --locked:#44454b; --node-bg:#26272c; --halo:#1f2024;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#232323; --panel:#2e2e2d; --ink:#fefdfa; --muted:#c7c8ca; --line:#414140; --soft:#383837; --nic-grey:#414140;
+  --bronze-soft:#3a2c1f; --silver-soft:#2c3036; --gold-soft:#3a3218; --locked:#44454b; --node-bg:#26272c; --halo:#1f2024;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--nic-grey);color:#fff;position:sticky;top:0;z-index:20}
+.arearule{display:flex;height:4px}.arearule span{flex:1}
+.bar{display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:14px;height:14px;border-radius:2px;background:var(--accent)}
+.brand{text-transform:uppercase;letter-spacing:.02em}
+.sample{font-size:11px;background:rgba(255,255,255,.14);color:#efeff0;padding:2px 8px;border-radius:99px;text-transform:none;letter-spacing:0;font-weight:500}
+nav{display:flex;gap:4px}
+nav button{border:0;border-bottom:3px solid transparent;background:transparent;color:#efeff0;padding:8px 12px;font:inherit;cursor:pointer}
+nav button:hover{color:#fff;border-bottom-color:rgba(255,255,255,.4)}
+nav button.on{color:#fff;font-weight:700;border-bottom-color:var(--accent)}
+nav button .ct{background:var(--accent);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;color:#efeff0}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+main{padding:20px;max-width:1240px;margin:0 auto}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:22px;font-weight:700;margin:0 0 4px;text-transform:uppercase;letter-spacing:-.01em} h3{font-size:16px;font-weight:600;margin:0 0 10px}
+.muted{color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;display:flex;align-items:center;gap:6px}
+.tabs button.on{background:var(--ac);color:var(--ac-on);border-color:var(--ac)}
+.tabs i.adot{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ac)}
+.tabs button.on i.adot{background:var(--ac-on)}
+.swatches{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:4px;border:2px solid var(--panel);outline:1px solid var(--line);cursor:pointer;padding:0}.swatches button.on{outline:3px solid var(--ink)}
+.medal{border-top:4px solid var(--ac,var(--line))}
+.toolrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:2px solid var(--muted)}
+.mapwrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+svg.map{display:block;width:100%;min-width:900px;height:auto}
+.node,.cnode{cursor:pointer}
+.cnode:hover>*:first-child{stroke-width:4}
+.node:hover .ring{filter:brightness(1.08)}
+.lbl{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.edge{stroke:var(--line);stroke-width:2}
+.edge.done{stroke-width:3}
+@keyframes pulse{0%{stroke-opacity:1}50%{stroke-opacity:.25}100%{stroke-opacity:1}}
+.pend{animation:pulse 1.6s infinite}
+.sel{stroke:var(--accent);stroke-width:3;fill:none}
+/* drawer */
+.drawer{position:fixed;top:var(--hdr,57px);right:0;height:calc(100vh - var(--hdr,57px));width:380px;max-width:100vw;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.08);transform:translateX(105%);transition:transform .2s;z-index:30;overflow-y:auto;padding:20px}
+.drawer.open{transform:none}
+.drawer .x{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:22px;color:var(--muted);cursor:pointer}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);margin-right:4px}
+.pill.bronze{background:var(--bronze-soft);color:var(--bronze)} .pill.silver{background:var(--silver-soft);color:var(--silver)} .pill.gold{background:var(--gold-soft);color:#a37b07}
+.pill.req{background:var(--accent);color:#fff}
+.pill.flag{background:var(--bad);color:#fff}
+.pill.risk{background:var(--warn);color:#222}
+ol.steps{padding-left:18px;margin:6px 0}
+.sect{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.plist{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.plist li{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.av{width:26px;height:26px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+.grow{flex:1}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat .n{font-size:28px;font-weight:700} .stat .t{color:var(--muted);font-size:12px}
+.medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.medal{text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.medal .m{width:58px;height:58px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:var(--locked);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.m.bronze{background:var(--bronze)} .m.silver{background:var(--silver)} .m.gold{background:var(--gold)}
+.prog{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin:4px 0 8px}
+.prog>span{display:block;height:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.heat td.c{text-align:center}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.chip.none{background:var(--soft);color:var(--muted)} .chip.bronze{background:var(--bronze);color:#fff} .chip.silver{background:var(--silver);color:#fff} .chip.gold{background:var(--gold);color:#222}
+.req-card{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:12px;z-index:50;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.switch{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--muted)}
+@media (max-width:640px){ main{padding:12px 16px} .bar{padding:10px 16px} .who{margin-left:0;width:100%} }
+/* growth chart series (fixed categorical order, validated light + dark) */
+:root{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767}}
+:root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:6px 10px;font:inherit;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--panel)}
+.pchip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pchip.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.pchip i,.gtip i,i.sw{display:inline-block;width:10px;height:10px;border-radius:50%}
+i.sw{margin-right:6px;vertical-align:-1px}
+.gtip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none;min-width:150px}
+.gtip div{display:flex;align-items:center;gap:6px;margin-top:3px}
+.gtip i{margin-right:2px}
+body.busy,body.busy *{cursor:progress!important}
+.who .btn.small{margin-left:4px}
+/* ---- header styled like innovationstudio.unl.edu: white brand band + full-width scarlet nav ---- */
+header{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.bar{padding:16px 40px;gap:20px}
+.brand{text-transform:none;letter-spacing:0;gap:14px}
+.brand .dot{width:40px;height:40px;border-radius:2px;background:var(--accent)}
+.brand .bt{display:flex;flex-direction:column;line-height:1.15}
+.brand .bt small{font-size:14px;font-weight:500;color:var(--ink)}
+.brand .bt b{font-size:22px;font-weight:600;text-transform:uppercase;letter-spacing:.01em}
+.sample{background:var(--soft);color:var(--muted)}
+.who{color:var(--muted)}
+nav{display:flex;gap:0;background:var(--accent);overflow-x:auto}
+nav button{flex:1 1 0;min-width:max-content;text-align:left;color:#fff;font-weight:600;font-size:17px;padding:15px 28px;border:0;border-left:1px solid rgba(0,0,0,.2);border-radius:0}
+nav button:first-child{border-left:0;padding-left:40px}
+nav button:hover{background:rgba(0,0,0,.14);color:#fff}
+nav button.on{background:var(--accent-hover);color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 #fff}
+nav button .ct{background:#fff;color:var(--accent);font-weight:700}
+@media (max-width:640px){ .bar{padding:12px 16px} nav button{font-size:15px;padding:12px 16px} nav button:first-child{padding-left:16px} .brand .dot{width:30px;height:30px} }
+.dl{position:relative;list-style:none}
+.dl summary{list-style:none}.dl summary::-webkit-details-marker{display:none}
+.dlmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);width:300px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.dlmenu button{all:unset;cursor:pointer;padding:9px 10px;border-radius:4px;display:block}
+.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--soft)}
+.dlmenu small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.certbtn{display:block;margin:6px auto 0;border-color:var(--ac,var(--line))}
+.history table td{font-size:13.5px}
+.history a{color:var(--ink);text-decoration:none;font-weight:600}.history a:hover{color:var(--accent);text-decoration:underline}
+.printonly{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,.drawer,.toast,.noprint{display:none!important}
+  .printonly{display:block;margin-bottom:8px;font-size:12px;color:#6a6a68}
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  .card{break-inside:avoid}
+  .history{break-inside:auto}
+  .history tr{break-inside:avoid}
+}
+.req-card a{color:var(--ink);font-weight:600;text-decoration:none}.req-card a:hover{color:var(--accent);text-decoration:underline}
+/* Suggested next skills (recommend.js) */
+.recgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.reclens{border:1px solid var(--line);border-top:4px solid var(--ac-line,var(--line));border-radius:10px;padding:12px 14px;background:var(--panel)}
+.reck{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.recpick{display:block;text-decoration:none;color:var(--ink)}
+.recpick:hover .recname{text-decoration:underline}
+.recname{display:block;font-weight:700;font-size:16px;line-height:1.25;margin-bottom:4px}
+.recmeta{font-size:12px;color:var(--muted)}
+.recarea{color:var(--ac-ink,var(--ink));font-weight:600}
+.recwhy{font-size:13px;margin:8px 0 4px}
+.recalso{font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.recalso a{color:var(--ink);font-weight:600;text-decoration:none}.recalso a:hover{color:var(--accent);text-decoration:underline}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="dot"></span><span class="bt"><small>Nebraska Innovation Studio</small><b>Skill Tree</b></span><span class="sample">Prototype · sample people, real skills (12/10)</span></div>
+    <div class="who" id="who">Viewing as <select id="userSel"></select></div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="arearule" id="arearule" aria-hidden="true"></div>
+</header>
+<main id="main"></main>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* NIS Skill Tree settings. See SETUP-GUIDE.md for where each value comes from. */
+window.NIS_CONFIG = {
+  // "auto" = live on the Netlify site, demo everywhere else (GitHub Pages preview, your own computer)
+  // "live" = always use the shared Supabase database with real sign-in
+  // "demo" = always use sample data that lives only in the browser (nothing is saved)
+  mode: "auto",
+
+  // Web addresses that should run live when mode is "auto". Any *.netlify.app address counts too.
+  liveHosts: [],
+
+  // Supabase > Project Settings > API (or Connect) > Project URL
+  supabaseUrl: "https://mopbbtprbiktkplwewta.supabase.co",
+
+  // Supabase > Project Settings > API Keys > the "publishable" (or legacy "anon") key.
+  // This key is meant to be public; the database rules decide what each signed-in person can do.
+  supabaseAnonKey: "sb_publishable_6zKB8zds8ud_sE22218UfQ_R7x3zWiv",
+
+  // Usernames are stored as <username>@<this domain>. No email is ever sent to it.
+  // Must match the USERNAME_DOMAIN secret on the manage-users function.
+  usernameDomain: "users.nis-skilltree.org",
+
+  // true = people must choose their own password the first time they sign in; false = they can keep the starter password until they click "Change password"
+  forcePasswordChange: false
+};
+(function(c){
+  if(c.mode!=="auto") return;
+  const h=location.hostname;
+  c.mode = (h.endsWith(".netlify.app") || (c.liveHosts||[]).includes(h)) ? "live" : "demo";
+})(window.NIS_CONFIG);
+
+window.NIS_CONFIG=Object.assign(window.NIS_CONFIG||{},{mode:"demo"});
+</script>
+
+<script>
+/* NIS Skill Tree: sample data (areas, tiers, skills, people). Replace with real NIS content. */
+/* ============ SAMPLE DATA ============ */
+const TIERS = ["bronze","silver","gold"];
+const TIER_NAME = {bronze:"Bronze",silver:"Silver",gold:"Gold"};
+const TIER_FOCUS = {
+  bronze:"Entry trainings and regular weekly maintenance, capped by teaching an entry-level training",
+  silver:"Advanced trainings, monthly maintenance, niche tools and workshops, capped by running an advanced training or workshop",
+  gold:"Advanced maintenance and showing your work in public, capped by developing a new workshop"
+};
+const RULE = {required:2, electivesNeeded:2};
+
+const AREA_DEFS = [
+ {id:"wood",name:"Woodshop",staff:["dana"],t:{
+  bronze:{req:["Table saw blade change & alignment check","Dust collection: empty & clean filters"],el:["Bandsaw blade change & tracking","Sharpen chisels & plane irons","Wax & clean cast-iron tops","Planer & jointer knife inspection"],cap:"Teach the Woodshop Safety SOP"},
+  silver:{req:["SawStop brake cartridge replacement","ShopBot CNC: run a job & zero tools"],el:["Jointer & planer knife replacement","Lathe tool rest & tailstock troubleshooting","Router table setup for joinery","Diagnose tear-out & burn marks"],cap:"Lead an advanced woodshop workshop"},
+  gold:{req:["Table saw trunnion & arbor alignment","ShopBot gantry squaring & spindle service"],el:["Dust collector impeller service","Bandsaw tire replacement","CNC toolpath & post-processor troubleshooting","Planer feed roller repair"],cap:"Develop a new woodshop workshop"}}},
+ {id:"metal",name:"Metalshop",staff:["dana","diego"],t:{
+  bronze:{req:["MIG welder: wire & contact tip change","Grinder wheel inspection & replacement"],el:["Gas cylinder change & leak check","Horizontal bandsaw blade change","Welding bay cleanup & organization","Drill press belt & chuck care"],cap:"Teach the Metalshop Safety SOP"},
+  silver:{req:["TIG setup: tungsten prep & gas","Plasma cutter consumables & cut quality"],el:["Metal lathe threading setup","Tram the mill head","Troubleshoot MIG porosity & bird-nesting","Sheet metal brake & shear setup"],cap:"Lead an advanced metalshop workshop"},
+  gold:{req:["CNC plasma table calibration","Mill & lathe gib and backlash adjustment"],el:["MIG drive roll & liner rebuild","Plasma torch lead replacement","Coolant system service","Diagnose welder electrical faults"],cap:"Develop a new metalshop workshop"}}},
+ {id:"rp",name:"3D Printing & Scanning",staff:["priya","travis"],t:{
+  bronze:{req:["3D printer nozzle change & bed leveling","Build plate cleaning & first-layer check"],el:["Filament loading, drying & storage","Print failure triage (warping, spaghetti)","3D scanner calibration & first scan","Resin handling, washing & curing"],cap:"Teach the 3D Printing & Scanning SOP"},
+  silver:{req:["Resin printer tank & build plate care","Scan to printable mesh (cleanup & repair)"],el:["Slicer profile tuning","Soluble support & multi-material prints","Clear extruder clogs & heat creep","Photogrammetry capture & processing"],cap:"Lead an advanced 3D printing & scanning workshop"},
+  gold:{req:["3D printer hotend & mainboard replacement","Bed probe & leveling sensor replacement"],el:["Firmware update & recalibration","Printer motion system repair","Resin printer LCD & FEP replacement","Scanner hardware calibration & troubleshooting"],cap:"Develop a new 3D printing & scanning workshop"}}},
+ {id:"laser",name:"Laser Engraving",staff:["priya"],t:{
+  bronze:{req:["Laser lens & mirror cleaning","Job setup: focus, material settings & air assist"],el:["Laser exhaust filter check","Material safety check (what can't be lasered)","Honeycomb bed & crumb tray cleaning","Rotary attachment setup"],cap:"Teach the Laser Engraving SOP"},
+  silver:{req:["Laser mirror alignment","Air assist & exhaust fan service"],el:["Laser focus & power/speed test grids","Photo & grayscale raster engraving","Cut kerf & joint-fit tuning","Fiber laser marking on metal"],cap:"Lead an advanced laser engraving workshop"},
+  gold:{req:["Laser tube replacement & alignment","Laser power supply troubleshooting"],el:["Laser chiller service","Motion system & belt tensioning","Fiber laser lens & galvo calibration","Laser software & driver troubleshooting"],cap:"Develop a new laser engraving workshop"}}},
+ {id:"elec",name:"Electronics & Robotics",staff:["diego"],t:{
+  bronze:{req:["Soldering station setup, tip care & fume extraction","Multimeter basics: voltage, continuity & resistance"],el:["Through-hole soldering kit build","Bench power supply safe use","ESD-safe handling","Component storage & inventory"],cap:"Teach the Electronics Bench SOP"},
+  silver:{req:["Surface-mount soldering & rework","Microcontroller programming (Arduino)"],el:["Oscilloscope measurements","Sensor & motor wiring","Robot arm: teach & run a program","Desolder & repair a circuit board"],cap:"Lead an advanced electronics & robotics workshop"},
+  gold:{req:["Robot arm calibration & safety system checks","PCB design to fabricated board"],el:["Embedded systems debugging","End-effector design & integration","Motor driver & power electronics troubleshooting","Bench equipment calibration"],cap:"Develop a new electronics & robotics workshop"}}},
+ {id:"cer",name:"Ceramics",staff:["hannah"],t:{
+  bronze:{req:["Wheel & splash pan cleaning","Reclaim clay processing"],el:["Glaze bucket mixing & labeling","Kiln shelf scraping & kiln wash","Clay trap cleaning","Wedging & clay storage"],cap:"Teach the Ceramics Studio SOP"},
+  silver:{req:["Load & fire a bisque kiln","Load & fire a glaze kiln"],el:["Slab roller setup & care","Pug mill operation","Troubleshoot crawling & pinholes","Mix a glaze from a recipe"],cap:"Lead an advanced ceramics workshop"},
+  gold:{req:["Kiln element replacement","Thermocouple & controller troubleshooting"],el:["Wheel motor & pedal repair","Kiln relay replacement","Formulate & test a new glaze","Pug mill rebuild"],cap:"Develop a new ceramics workshop"}}},
+ {id:"des",name:"Design",staff:["sam"],t:{
+  bronze:{req:["Large-format printer paper & ink change","Design lab workstation checks"],el:["Export files for laser & vinyl","Monitor color calibration","Flatbed scanning","Printhead cleaning & nozzle check","Vinyl cutter blade change"],cap:"Teach the Design Lab SOP"},
+  silver:{req:["Fusion 360 CAD for fabrication","Illustrator cut-file preparation"],el:["Large-format ICC color profiles","3D scanning & mesh cleanup","Vector tracing & file repair","Sublimation & heat press setup"],cap:"Lead an advanced design workshop"},
+  gold:{req:["Printhead replacement & alignment","Fusion CAM toolpaths for the CNC"],el:["Printer RIP software troubleshooting","Parametric & generative modeling","Workstation imaging & software deployment","Diagnose print banding & color shifts"],cap:"Develop a new design workshop"}}},
+ {id:"tex",name:"Textiles",staff:["sam","hannah"],t:{
+  bronze:{req:["Threading, bobbin & needle change","Clean & oil sewing machines"],el:["Serger threading","Iron & pressing station care","Embroidery machine hooping","Cutting table & fabric storage setup"],cap:"Teach the Textiles SOP"},
+  silver:{req:["Sewing machine tension troubleshooting","Embroidery digitizing basics"],el:["Serger differential feed setup","Industrial machine operation","Pattern drafting & grading","Fix skipped stitches & thread nests"],cap:"Lead an advanced textiles workshop"},
+  gold:{req:["Sewing machine timing adjustment","Embroidery hook & timing repair"],el:["Serger looper timing","Motor & foot pedal repair","Industrial feed dog adjustment","Complex & 3D puff digitizing"],cap:"Develop a new textiles workshop"}}}
+];
+
+const PEOPLE = [
+ {id:"travis",name:"Travis Ray",role:"admin",home:"rp",end:null},
+ {id:"dana",name:"Dana Whitfield",role:"admin",home:"wood",end:null},
+ {id:"priya",name:"Priya Nair",role:"admin",home:"rp",end:null},
+ {id:"diego",name:"Diego Ramos",role:"admin",home:"elec",end:null},
+ {id:"hannah",name:"Hannah Lindqvist",role:"admin",home:"cer",end:null},
+ {id:"sam",name:"Sam Okafor",role:"admin",home:"des",end:null},
+ {id:"jordan",name:"Jordan Kim",role:"intern",home:"wood",end:"2026-12-18"},
+ {id:"alexis",name:"Alexis Rivera",role:"intern",home:"laser",end:"2027-05-14"},
+ {id:"ben",name:"Ben Thompson",role:"intern",home:"metal",end:"2026-12-18"},
+ {id:"maya",name:"Maya Patel",role:"intern",home:"tex",end:"2027-12-17"},
+ {id:"chris",name:"Chris Nguyen",role:"intern",home:"wood",end:"2028-05-12"},
+ {id:"taylor",name:"Taylor Brooks",role:"intern",home:"cer",end:"2027-05-14"},
+ {id:"riley",name:"Riley Johnson",role:"intern",home:"des",end:"2027-12-17"},
+ {id:"avery",name:"Avery Chen",role:"intern",home:"elec",end:"2028-05-12"}
+];
+PEOPLE.forEach(p=>p.active=true);
+/* Two roles: Staff (stored as "admin": full access) and Intern. Each area has a list of area staff
+   (areas[].staff = person ids), set in the Area staff table under Coverage & admin. Any staff member can
+   approve anything; area staff are who interns are pointed to. */
+const ROLE_NAME = {admin:"Staff",intern:"Intern"};
+const RISK_DAYS = 120;
+
+/* ============ AREA COLOURS ============
+   One colour per shop area, used everywhere (Skill tree tab, profile web, header rule, badges).
+   Defaults are the UNL web framework accent colours plus the Nebraska Innovation Campus cool grey.
+   Scarlet (#d00000) is kept out on purpose: in the UNL framework it means "click this". */
+const AREA_PALETTE = [
+  {hex:"#f58a1f",name:"UNL orange"},{hex:"#616265",name:"NIC cool grey"},{hex:"#ffd74e",name:"UNL yellow"},
+  {hex:"#00784e",name:"UNL green"},{hex:"#007197",name:"UNL blue"},{hex:"#b32d9c",name:"UNL magenta"},
+  {hex:"#5b3f8f",name:"Purple"},{hex:"#0a9396",name:"Teal"},{hex:"#8a5a2b",name:"Brown"}];
+const DEFAULT_AREA_COLOR = {wood:"#f58a1f",metal:"#616265",rp:"#ffd74e",laser:"#5b3f8f",elec:"#0a9396",cer:"#00784e",des:"#007197",tex:"#b32d9c"};
+function hexRgb(h){h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
+function rgbHex(r){return "#"+r.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");}
+function lum(h){return hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);}
+function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function mix(a,b,p){const A=hexRgb(a),B=hexRgb(b);return rgbHex(A.map((v,i)=>v+(B[i]-v)*p));}
+/* text colour that stays readable on a given background (4.5:1) */
+function inkOn(c,bg){let x=c;for(let i=0;i<20&&contrast(x,bg)<4.5;i++) x=mix(x,lum(bg)>.5?"#000000":"#ffffff",.12);return x;}
+function areaColor(id){return AREAS[id]?.color||DEFAULT_AREA_COLOR[id]||"#616265";}
+function applyAreaColors(){
+  const L=[],D=[];
+  Object.values(AREAS).forEach(a=>{const c=areaColor(a.id), on=contrast(c,"#ffffff")>=contrast(c,"#232323")?"#ffffff":"#232323";
+    L.push(`--a-${a.id}:${c};--a-${a.id}-on:${on};--a-${a.id}-ink:${inkOn(c,"#ffffff")};--a-${a.id}-tint:${mix(c,"#ffffff",.9)};--a-${a.id}-line:${contrast(c,"#ffffff")<1.6?mix(c,"#000000",.25):c}`);
+    D.push(`--a-${a.id}-ink:${inkOn(c,"#2e2e2d")};--a-${a.id}-tint:${mix(c,"#2e2e2d",.82)};--a-${a.id}-line:${contrast(c,"#2e2e2d")<1.6?mix(c,"#ffffff",.3):c}`);});
+  let st=document.getElementById("areaColors"); if(!st){st=document.createElement("style");st.id="areaColors";document.head.appendChild(st);}
+  st.textContent=`:root{${L.join(";")}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${D.join(";")}}}:root[data-theme="dark"]{${D.join(";")}}`;
+  const rule=document.getElementById("arearule"); if(rule) rule.innerHTML=Object.values(AREAS).map(a=>`<span style="background:var(--a-${a.id})"></span>`).join("");
+}
+const acVars = id=>`--ac:var(--a-${id});--ac-on:var(--a-${id}-on);--ac-ink:var(--a-${id}-ink);--ac-tint:var(--a-${id}-tint);--ac-line:var(--a-${id}-line)`;
+
+/* build skills: the real NIS skill list (131 skills after the 12/2 push, ids are area-number).
+   Each row: [id, area, tier, kind, name, description, steps, estimated time] */
+const SKILL_ROWS = [["cer-001", "cer", "bronze", "req", "Wheel & splash pan cleaning", "After each use: remove and clean the splash pan and wipe the wheel with a damp sponge (never hose it down).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 15 min"], ["cer-002", "cer", "bronze", "req", "Ceramics Orientation", "Complete the Ceramics Orientation on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["cer-003", "cer", "bronze", "el", "Kiln prep: vacuum, shelves & kiln wash", "Before a firing: vacuum dust and debris from the elements and floor, check shelves for cracks, and keep kiln wash on shelf tops.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["cer-004", "cer", "bronze", "cap", "Teach the Ceramics Studio SOP", "Capstone for Ceramics Bronze. Teach the entry-level Ceramics SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["cer-005", "cer", "silver", "req", "Load & fire a bisque kiln", "Load and fire a bisque kiln with staff during a scheduled Kiln Firing session.", ["Sign up for the session on Studio Manager", "Do the work with staff during the session", "Request sign-off from area staff"], "About 1 hr"], ["cer-006", "cer", "silver", "req", "Load & fire a glaze kiln", "Load and fire a glaze kiln with staff during a scheduled Kiln Firing session.", ["Sign up for the session on Studio Manager", "Do the work with staff during the session", "Request sign-off from area staff"], "About 1 hr"], ["cer-007", "cer", "silver", "el", "Complete a ceramics workshop", "Complete any NIS ceramics workshop.", ["Sign up for a workshop on Studio Manager", "Complete all sessions"], "6 hrs (2 sessions)"], ["cer-008", "cer", "silver", "cap", "Lead an advanced ceramics workshop", "Capstone for Ceramics Silver. Plan and run an advanced training or workshop in Ceramics.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["cer-009", "cer", "gold", "req", "Kiln element replacement", "Replace worn kiln elements (and any damaged brick at the same time) and test fire.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 4 hr"], ["cer-010", "cer", "gold", "req", "Thermocouple & controller troubleshooting", "Replace the thermocouple when firings run hot and troubleshoot controller error codes.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 6 hr"], ["cer-011", "cer", "gold", "el", "Kiln relay replacement", "Replace the kiln relays about every 2 years (yearly if firing daily).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 6 hr"], ["cer-012", "cer", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["cer-013", "cer", "gold", "cap", "Develop a new ceramics workshop", "Capstone for Ceramics Gold. Design a new workshop, training or curriculum for Ceramics that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["des-001", "des", "bronze", "req", "DTG/DTF Epson Printer Training", "Complete the DTG/DTF Epson Printer Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["des-002", "des", "bronze", "req", "Screen Print Training", "Complete the Screen Print Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["des-003", "des", "bronze", "req", "Vinyl Cutter & Heat Press Training", "Complete the Vinyl Cutter & Heat Press Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["des-004", "des", "bronze", "el", "Large-format printer paper & ink change", "Load paper and swap ink on the Canon GP-4000, and clean the platen after printing.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["des-005", "des", "bronze", "el", "Epson F2270 regular maintenance", "Agitate the white ink packs, print a nozzle check, and run light cleanings on the white channels (about 5 min).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 10 min"], ["des-006", "des", "bronze", "el", "Vinyl cutter blade change", "Replace the cutter blade on the Graphtec vinyl cutter and set the blade length.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["des-007", "des", "bronze", "cap", "Teach the Design Lab SOP", "Capstone for Design Bronze. Teach the entry-level Design SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["des-008", "des", "silver", "el", "Clean & reclaim screen printing screens", "Strip ink and emulsion from used screens: apply the emulsion remover spray, power wash, and leave screens clean and dry for reuse.", ["Watch area staff reclaim a screen", "Apply the remover spray and power wash with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["des-009", "des", "silver", "el", "Complete a design workshop", "Complete any NIS design workshop.", ["Sign up for a workshop on Studio Manager", "Complete all sessions"], "3 hrs (1 session)"], ["des-010", "des", "silver", "el", "Epson F2270 weekly & monthly care", "Clean the suction caps weekly; agitate the color ink packs and check firmware monthly.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["des-011", "des", "silver", "cap", "Lead an advanced design workshop", "Capstone for Design Silver. Plan and run an advanced training or workshop in Design.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["des-012", "des", "gold", "req", "Printhead & maintenance kit replacement", "Replace the Epson printhead maintenance kit and clean around the printhead and carriage scale; replace the Canon maintenance cartridge and printhead when prompted.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1.5 hr"], ["des-013", "des", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["des-014", "des", "gold", "cap", "Develop a new design workshop", "Capstone for Design Gold. Design a new workshop, training or curriculum for Design that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["elec-001", "elec", "bronze", "el", "Electronics station check & soldering tip replacement", "Check the electronics benches: irons and stands, tip cleaners, fume extractors and power supplies. Replace worn soldering tips.", ["Watch area staff check a station and change a tip", "Check a station and replace a tip with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["elec-002", "elec", "bronze", "cap", "Teach the Electronics Bench SOP", "Capstone for Electronics & Robotics Bronze. Teach the entry-level Electronics & Robotics SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["elec-003", "elec", "silver", "el", "Drone Pilot Training (Part 107)", "Complete the Drone Pilot Training (Part 107) on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["elec-004", "elec", "silver", "el", "UR cobot maintenance check", "Check the robot arm and tool mounting bolts on each UR cobot.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["elec-005", "elec", "silver", "el", "Universal Robots CORE Training", "Complete the Universal Robots CORE Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["elec-006", "elec", "silver", "cap", "Lead an advanced electronics & robotics workshop", "Capstone for Electronics & Robotics Silver. Plan and run an advanced training or workshop in Electronics & Robotics.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["elec-007", "elec", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["elec-008", "elec", "gold", "cap", "Develop a new electronics & robotics workshop", "Capstone for Electronics & Robotics Gold. Design a new workshop, training or curriculum for Electronics & Robotics that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["laser-001", "laser", "bronze", "req", "Epilog Laser Cutter Training", "Complete the Epilog Laser Cutter Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["laser-002", "laser", "bronze", "el", "Laser exhaust filter check", "Check the laser exhaust filters and replace or report them when they're loaded.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1.5 hr"], ["laser-003", "laser", "bronze", "el", "Honeycomb bed & crumb tray cleaning", "Remove and clean the honeycomb bed and empty the crumb tray.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["laser-004", "laser", "bronze", "cap", "Teach the Laser Engraving SOP", "Capstone for Laser Engraving Bronze. Teach the entry-level Laser Engraving SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["laser-005", "laser", "silver", "req", "Laser mirror alignment", "Check and align the mirrors on the Epilog lasers.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["laser-006", "laser", "silver", "req", "Epilog laser cleaning", "Clean the Epilog lasers with staff during a scheduled Epilog Laser Cleaning session.", ["Sign up for the session on Studio Manager", "Do the work with staff during the session", "Request sign-off from area staff"], "1 hr"], ["laser-007", "laser", "silver", "req", "Trotec Laser Engraver Training", "Complete the Trotec Laser Engraver Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["laser-008", "laser", "silver", "el", "Exhaust plenum cleaning (6-month)", "Remove and thoroughly clean the Epilog exhaust plenum, and service the exhaust unit per its manual.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["laser-009", "laser", "silver", "el", "Thunder Laser Engraver Training", "Complete the Thunder Laser Engraver Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["laser-010", "laser", "silver", "cap", "Lead an advanced laser engraving workshop", "Capstone for Laser Engraving Silver. Plan and run an advanced training or workshop in Laser Engraving.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["laser-011", "laser", "gold", "el", "Trotec SpeedMarker lens & galvo calibration", "Clean the lens and calibrate the galvo on the Trotec SpeedMarker fiber laser.", ["Read the NIS procedure for this task", "Watch a certified holder do it", "Do it yourself with a holder watching", "Request sign-off from area staff"], "About 3 hr"], ["laser-012", "laser", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["laser-013", "laser", "gold", "cap", "Develop a new laser engraving workshop", "Capstone for Laser Engraving Gold. Design a new workshop, training or curriculum for Laser Engraving that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["metal-001", "metal", "bronze", "req", "Basic Milling Machine Training", "Complete the Basic Milling Machine Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-002", "metal", "bronze", "req", "CNC Plasma Cutter Training", "Complete the CNC Plasma Cutter Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-003", "metal", "bronze", "req", "Powder Coating & Media Blaster Training", "Complete the Powder Coating & Media Blaster Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-004", "metal", "bronze", "el", "MIG welder: wire & contact tip change", "Change MIG wire and contact tips on the Miller welders.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["metal-005", "metal", "bronze", "el", "Grinder wheel inspection & replacement", "Ring-test and inspect bench grinder wheels, replace worn ones, and reset the tool rest and tongue guard.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["metal-006", "metal", "bronze", "el", "Tormach 8L daily & weekly care", "Brush chips from the ways and carriage, empty the chip basket, check coolant and way oil, pump the oiler, coat bare metal with rust inhibitor, check the air FRL, and confirm oil reaches the lube points.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["metal-007", "metal", "bronze", "el", "Plasma consumables & cut quality", "Inspect and replace the plasma torch nozzle and electrode and run a test cut to check cut quality.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["metal-008", "metal", "bronze", "el", "Bantam Desktop CNC Training", "Complete the Bantam Desktop CNC Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-009", "metal", "bronze", "el", "Basic Lathe Training", "Complete the Basic Lathe Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-010", "metal", "bronze", "cap", "Teach the Metalshop Safety SOP", "Capstone for Metalshop Bronze. Teach the entry-level Metalshop SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["metal-011", "metal", "silver", "req", "CNC Fiber Laser (FabLight) Training", "Complete the CNC Fiber Laser (FabLight) Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-012", "metal", "silver", "req", "CNC fiber laser cleaning (FabLight)", "Clean the FabLight with staff during a scheduled CNC Fiber Laser Cleaning session.", ["Sign up for the session on Studio Manager", "Do the work with staff during the session", "Request sign-off from area staff"], "1 hr"], ["metal-013", "metal", "silver", "el", "Complete a metalworking workshop", "Complete any NIS metalworking workshop.", ["Sign up for a workshop on Studio Manager", "Complete all sessions"], "6 hrs (2 sessions)"], ["metal-014", "metal", "silver", "el", "FabLight monthly & quarterly service", "Empty the dust collector and PM vacuum, clean the green window, grease the drawer slides, change compressor oil; quarterly, treat the rails and inspect the cutting head window.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["metal-015", "metal", "silver", "el", "Tormach 8L monthly service", "Clean the electrical cabinet vents, clear sediment from the coolant tank, and empty the oil drain bucket.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["metal-016", "metal", "silver", "el", "Tormach CNC Mill/Lathe Training", "Complete the Tormach CNC Mill/Lathe Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["metal-017", "metal", "silver", "cap", "Lead an advanced metalshop workshop", "Capstone for Metalshop Silver. Plan and run an advanced training or workshop in Metalshop.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["metal-018", "metal", "gold", "req", "CNC plasma table calibration", "Square the gantry, check torch height control and calibrate the CNC plasma table.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 4 hr"], ["metal-019", "metal", "gold", "req", "Mill & lathe gib and backlash adjustment", "Adjust the gibs and check backlash on the manual mills and lathes.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 6 hr"], ["metal-020", "metal", "gold", "el", "Tormach semi-annual & coolant service", "Inspect the way covers, oil system and lube hoses, and service the coolant system.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["metal-021", "metal", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["metal-022", "metal", "gold", "cap", "Develop a new metalshop workshop", "Capstone for Metalshop Gold. Design a new workshop, training or curriculum for Metalshop that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["rp-001", "rp", "bronze", "req", "3D Printer Training #1 (Bambu)", "Complete the 3D Printer Training #1 (Bambu) on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["rp-002", "rp", "bronze", "req", "3D Printer Training #2 (Formlabs Form & Fuse)", "Complete the 3D Printer Training #2 (Formlabs Form & Fuse) on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["rp-003", "rp", "bronze", "req", "3D Scanner Training", "Complete the 3D Scanner Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["rp-004", "rp", "bronze", "el", "Bambu weekly check", "Check the nozzle wiper, and clean the extruder gear, hotend, front cover and fans.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["rp-005", "rp", "bronze", "el", "Build plate cleaning & first-layer check", "Clean build plates and confirm a good first layer.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 15 min"], ["rp-006", "rp", "bronze", "el", "Formlabs between-print care", "Clean the build platform, check the cartridge for leaks and expiry, check the resin tank for debris, and run wash & cure.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["rp-007", "rp", "bronze", "cap", "Teach the 3D Printing & Scanning SOP", "Capstone for 3D Printing & Scanning Bronze. Teach the entry-level 3D Printing & Scanning SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["rp-008", "rp", "silver", "req", "Fuse 1+ after-print cleaning", "After a Fuse print: check the IR sensor, clean the optical cassette and IR sensor housing, vacuum the powder troughs, and inspect the recoater.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["rp-009", "rp", "silver", "req", "3D Printer Training #3 (Stratasys)", "Complete the 3D Printer Training #3 (Stratasys) on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["rp-010", "rp", "silver", "el", "Clear extruder clogs & heat creep", "Clear nozzle and extruder clogs and fix heat-creep jams on the Bambu printers.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["rp-011", "rp", "silver", "el", "Bambu 3-month service", "Grease the Z lead screws, apply anti-rust to the Y/Z rods, replace the carbon filter, and check rods for dust (H2D: also oil the X-axis and nozzle lift rail).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["rp-012", "rp", "silver", "el", "Fuse 1+ 30 and 100-hour service", "Clean the intake and exhaust filters (30 hrs); full cassette clean, enclosure and recoater roller (100 hrs).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["rp-013", "rp", "silver", "el", "Stratasys F370 weekly & monthly care", "Clean the oven chamber and platen weekly; clean and inspect the tip wipe assemblies monthly.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["rp-014", "rp", "silver", "cap", "Lead an advanced 3D printing & scanning workshop", "Capstone for 3D Printing & Scanning Silver. Plan and run an advanced training or workshop in 3D Printing & Scanning.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["rp-015", "rp", "gold", "req", "Bambu print head replacement", "Replace a worn Bambu print head (hotend).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1.5 hr"], ["rp-016", "rp", "gold", "req", "Fuse 1+ 500 and 1000-hour service", "Purge the exhaust line, clean the camera, vacuum the felt seal (500 hrs); clean the upper laser window, replace chamber gaskets and lube the lead screw (1000 hrs).", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 3 hr"], ["rp-017", "rp", "gold", "el", "Form 4 tank & LPU inspection", "After a print failure, inspect the light processing unit; replace the resin tank and mixer when the film is worn.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["rp-018", "rp", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["rp-019", "rp", "gold", "el", "Stratasys head replacement", "Replace an F370 print head when it reaches its odometer limit (about 1,500 build hours) and recalibrate.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["rp-020", "rp", "gold", "cap", "Develop a new 3D printing & scanning workshop", "Capstone for 3D Printing & Scanning Gold. Design a new workshop, training or curriculum for 3D Printing & Scanning that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["tex-001", "tex", "bronze", "req", "Embroidery Machine Training", "Complete the Embroidery Machine Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["tex-002", "tex", "bronze", "req", "Sewing Machine Training", "Complete the Sewing Machine Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["tex-003", "tex", "bronze", "el", "Embroidery machine: replace bobbin", "Remove and replace the bobbin on the Baby Lock embroidery machines.", ["Watch area staff replace a bobbin", "Replace a bobbin with area staff watching", "Request sign-off from area staff"], "About 15 min"], ["tex-004", "tex", "bronze", "el", "Clean the race & check oil", "Clean lint from the race and bobbin area on the Baby Lock machines (follow each model's oiling rules), and check the Juki oil pan level.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["tex-005", "tex", "bronze", "el", "Embroidery machine: replace needle", "Replace a needle on the Baby Lock embroidery machines.", ["Watch area staff replace a needle", "Replace a needle with area staff watching", "Request sign-off from area staff"], "About 15 min"], ["tex-006", "tex", "bronze", "el", "Longarm quilter: replace bobbin", "Remove and replace the bobbin on the Baby Lock 14' longarm.", ["Watch area staff replace a bobbin", "Replace a bobbin with area staff watching", "Request sign-off from area staff"], "About 15 min"], ["tex-007", "tex", "bronze", "cap", "Teach the Textiles SOP", "Capstone for Textiles Bronze. Teach the entry-level Textiles SOP to members on your own, with area staff observing.", ["Co-teach the SOP with a Bronze holder at least once", "Review the SOP slides and checklist", "Teach a full session with area staff observing", "Request sign-off"], "2 to 4 hours of prep plus one session"], ["tex-008", "tex", "silver", "req", "Long Arm Quilter Training", "Complete the Long Arm Quilter Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["tex-009", "tex", "silver", "el", "Complete a textile or leatherworking workshop", "Complete any NIS textile or leatherworking workshop.", ["Sign up for a workshop on Studio Manager", "Complete all sessions"], "3 hrs (1 session)"], ["tex-010", "tex", "silver", "el", "Embroidery machine: replace arm", "Replace the embroidery arm on the Baby Lock embroidery machines.", ["Watch area staff replace the arm", "Replace the arm with area staff watching", "Request sign-off from area staff"], "About 30 min"], ["tex-011", "tex", "silver", "el", "Longarm quilter: recalibrate", "Recalibrate the longarm (stitch regulator and tension) so stitches come out even.", ["Watch area staff recalibrate the longarm", "Recalibrate it with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["tex-012", "tex", "silver", "el", "Longarm quilter: replace needle", "Replace the needle on the Baby Lock 14' longarm.", ["Watch area staff replace the needle", "Replace the needle with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["tex-013", "tex", "silver", "cap", "Lead an advanced textiles workshop", "Capstone for Textiles Silver. Plan and run an advanced training or workshop in Textiles.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["tex-014", "tex", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["tex-015", "tex", "gold", "cap", "Develop a new textiles workshop", "Capstone for Textiles Gold. Design a new workshop, training or curriculum for Textiles that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"], ["wood-001", "wood", "bronze", "req", "Drum, Belt, Disc, Spindle Sander Training", "Complete the training", ["Sign up on Studio Manager", "Attend training"], "1 hr"], ["wood-002", "wood", "bronze", "req", "Table Router, Hoffman, Mortising Training", "Complete the training", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["wood-003", "wood", "bronze", "req", "Table, Miter, & Panel Saw Training", "Complete the training", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["wood-004", "wood", "bronze", "el", "Clean-up Woodshop", "Clean sawdust and woodchips out of woodshop", ["Use compressed air to blow sawdust and chips off of machines.", "Sweep to floor vent on central pillar."], "0.5 hr"], ["wood-005", "wood", "bronze", "el", "Shaper Handheld CNC", "Self-training to use the shaper handheld CNC", ["Read the Shaper SOP (online)", "Cut a name plate with the shaper"], "About 1 hr"], ["wood-006", "wood", "bronze", "el", "ShopBot CNC: run a job", "Complete a custom shopbot project", ["Complete shopbot training", "Complete an individual project"], "3 hr"], ["wood-007", "wood", "bronze", "el", "Band Saw, Scroll Saw & Drill Press Training", "Complete the Band Saw, Scroll Saw & Drill Press Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["wood-008", "wood", "bronze", "el", "Band saw cleaning & guide check", "Clear sawdust and gum from the tires, guides and table, and check the lower tire for packed sawdust.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 20 min"], ["wood-009", "wood", "bronze", "cap", "Teach a Woodshop Training", "Teach the entry-level Woodshop training to members. Any woodshop training is acceptable.", ["Co-teach training with a staff member", "Teach training with staff member observing", "Teach a training by yourself"], "3 hrs"], ["wood-010", "wood", "silver", "req", "Jointer & Planer Training", "Complete the required training", ["Sign-up for training in Studio Manager", "Complete training"], "1 hr"], ["wood-011", "wood", "silver", "req", "Empty Dust Collection", "Empty the dust collection system", ["Enter dust collection room", "Ensure dust collection is turned off", "Remove dust-filled bags from collectors", "Empty into large trash bags", "Replace dust-collection bags", "Dispose of trash bags"], "30 min"], ["wood-012", "wood", "silver", "req", "ShopBot CNC Router Training", "Complete the training", ["Sign up on Studio Manager", "Complete training"], "1.5 hr"], ["wood-013", "wood", "silver", "el", "Band saw blade change & tracking", "Change a band saw blade, set tension and tracking, and adjust the ceramic guides.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["wood-014", "wood", "silver", "el", "SawStop brake cartridge replacement", "Sawstop brake cartridge replacement.", ["When sawstop brake is triggered", "Remove sawstop", "Replace with new sawstop"], "30 min"], ["wood-015", "wood", "silver", "el", "Jointer & planer knife replacement", "Replace or rotate the jointer and planer knives and set them to the correct height.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["wood-016", "wood", "silver", "el", "SawStop height & tilt mechanism cleaning", "Clean and lubricate the blade height and tilt mechanisms, and check the brake cartridge housing for dust.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 45 min"], ["wood-017", "wood", "silver", "el", "Complete a woodshop workshop", "Complete any NIS woodshop workshop.", ["Sign up for a workshop on Studio Manager", "Complete all sessions"], "6 hrs (2 sessions)"], ["wood-018", "wood", "silver", "el", "ShopBot 40-hour service", "Every 40 hours of use: clean and re-grease the racks and pinions, clean the rails and V-rollers, and oil the felt oilers.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 1 hr"], ["wood-019", "wood", "silver", "el", "X-Carve Pro CNC Router Training", "Complete the X-Carve Pro CNC Router Training on Studio Manager.", ["Sign up on Studio Manager", "Complete training"], "1 hr"], ["wood-020", "wood", "silver", "cap", "Lead an advanced woodshop workshop", "Capstone for Woodshop Silver. Plan and run an advanced training or workshop in Woodshop.", ["Pick a topic with area staff", "Draft an outline and materials list", "Run the workshop with area staff present", "Collect participant feedback and request sign-off"], "1 to 2 weeks of prep plus one session"], ["wood-021", "wood", "gold", "req", "Table saw trunnion & arbor alignment", "Check and adjust the table saw's blade-to-miter-slot alignment and arbor runout.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 4 hr"], ["wood-022", "wood", "gold", "req", "ShopBot semi-annual service", "The ShopBot's 6 to 12 month service: replace the pinions, take apart, clean, lube and adjust the Z assembly, and replace worn collets.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 4 hr"], ["wood-023", "wood", "gold", "el", "Dust collector impeller service", "Inspect and clean the dust collector impeller and housing and check for wear.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 4 hr"], ["wood-024", "wood", "gold", "el", "Band saw tire replacement", "Replace worn band saw tires and re-track the blade.", ["Read the manufacturer's steps (ask area staff for the manual)", "Watch area staff do it", "Do it yourself with area staff watching", "Request sign-off from area staff"], "About 2 hr"], ["wood-025", "wood", "gold", "el", "Showcase a project in a public forum", "Show a project you made in this area at a public event, exhibit, competition or online showcase approved by area staff.", ["Pick a project and venue with area staff", "Present or exhibit the project", "Share a photo or link with area staff", "Request sign-off"], "Varies"], ["wood-026", "wood", "gold", "cap", "Develop a new woodshop workshop", "Capstone for Woodshop Gold. Design a new workshop, training or curriculum for Woodshop that NIS can keep offering.", ["Propose a workshop idea and learning goals", "Draft the curriculum, materials and safety notes", "Pilot it with staff or interns", "Revise, hand off documentation, and request sign-off"], "A semester project"]];
+const SKILLS = {}; const AREAS = {};
+AREA_DEFS.forEach(a=>{
+  AREAS[a.id] = {id:a.id,name:a.name,lead:a.staff[0]||null,staff:[...a.staff],color:DEFAULT_AREA_COLOR[a.id],tiers:{},rules:{bronze:{el:2},silver:{el:2},gold:{el:2}}};
+  TIERS.forEach(t=>AREAS[a.id].tiers[t]={req:[],el:[],cap:null});
+});
+SKILL_ROWS.forEach(([id,area,tier,kind,name,desc,steps,time])=>{
+  if(!AREAS[area]) return;
+  SKILLS[id]={id,area,tier,kind,name,desc,steps,time};
+  const T=AREAS[area].tiers[tier]; if(kind==="cap") T.cap=id; else T[kind].push(id);
+});
+
+
+</script>
+<script>
+/* NIS Skill Tree: app state, logic, rendering, and events. Loads after data.js. */
+/* ============ STATE ============ */
+const S = {
+  user:"travis", view:"tree", area:"wood", coverage:false, selected:null,
+  certs:new Map(),   // key pid|sid -> {by,date,source}
+  requests:[],       // {id,pid,sid,status,date,reviewer,note}
+  interests:new Set(),
+  events:[],        // {pid,sid,type:'earned'|'removed',at,by,source} - full history for growth reports
+  accountReqs:[],   // {id,name,username,date,status} - "Create an NIS Skill account" requests
+  log:[]
+};
+const key=(p,s)=>p+"|"+s;
+let reqSeq=1;
+
+/* seeded random */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const R = rng(20261024);
+const today = new Date(); today.setHours(0,0,0,0);
+function daysAgo(n){const d=new Date(today);d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);}
+function isoLocal(d){const z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:00`;}
+const nowISO=()=>isoLocal(new Date());
+function grant(p,s,by,src,at){ if(!s||!SKILLS[s]) return; const rec={by,at:at||null,source:src||"seed"}; S.certs.set(key(p,s),rec); if(at) S.events.push({pid:p,sid:s,type:"earned",at,by,source:rec.source}); }
+function revoke(p,s,by){ if(!S.certs.has(key(p,s))) return; S.certs.delete(key(p,s)); S.events.push({pid:p,sid:s,type:"removed",at:nowISO(),by,source:"override"}); }
+/* Sample timestamps: spread each person's skills between their start date and today; capstones land after their tier's skills. */
+function seedDates(){
+  const START={}; PEOPLE.forEach(p=>START[p.id]= p.role==="intern"? 120+Math.floor(R()*330) : 540); START.jordan=START.ben=700;
+  const atDay=back=>{const d=new Date(today);d.setDate(d.getDate()-back);d.setHours(9+Math.floor(R()*8),Math.floor(R()*60));return d;};
+  for(const [k,c] of S.certs){ const [p,sid]=k.split("|"); if(SKILLS[sid].kind!=="cap") c.at=isoLocal(atDay(3+Math.floor(R()*(START[p]-3)))); }
+  for(const [k,c] of S.certs){ const [p,sid]=k.split("|"); const sk=SKILLS[sid]; if(sk.kind!=="cap") continue;
+    const T=AREAS[sk.area].tiers[sk.tier]; const ds=[...T.req,...T.el].map(id=>S.certs.get(key(p,id))?.at).filter(Boolean).sort();
+    const d=ds.length?new Date(ds[ds.length-1]):atDay(START[p]); d.setDate(d.getDate()+2+Math.floor(R()*12)); if(d>new Date()) d.setTime(Date.now()-864e5); c.at=isoLocal(d); }
+  S.events=[...S.certs].map(([k,c])=>{const [pid,sid]=k.split("|");return {pid,sid,type:"earned",at:c.at,by:c.by,source:"seed"};}).sort((a,b)=>a.at<b.at?-1:1);
+}
+
+function seed(){
+  PEOPLE.forEach(p=>{
+    AREA_DEFS.forEach(a=>{
+      const home = p.home===a.id;
+      const T = AREAS[a.id].tiers;
+      if(p.role==="admin" && a.staff.includes(p.id)){
+        ["bronze","silver"].forEach(t=>{[...T[t].req,...T[t].el,T[t].cap].forEach(s=>grant(p.id,s,"travis"));});
+        grant(p.id,T.gold.req[0],"travis");
+        if(R()<.5) grant(p.id,T.gold.req[1],"travis");
+        T.gold.el.forEach(s=>{if(R()<.35)grant(p.id,s,"travis");});
+      } else if(p.role==="admin" && home){
+        ["bronze","silver"].forEach(t=>{[...T[t].req,...T[t].el,T[t].cap].forEach(s=>grant(p.id,s,"priya"));});
+      } else if(p.role==="intern" && home){
+        T.bronze.req.forEach(s=>grant(p.id,s,a.staff[0]));
+        T.bronze.el.forEach(s=>{if(R()<.7)grant(p.id,s,a.staff[0]);});
+        if(capUnlocked(p.id,a.id,"bronze") && R()<.85) grant(p.id,T.bronze.cap,a.staff[0]);
+        T.silver.req.forEach(s=>{if(R()<.5)grant(p.id,s,a.staff[0]);});
+        T.silver.el.forEach(s=>{if(R()<.35)grant(p.id,s,a.staff[0]);});
+        if(capUnlocked(p.id,a.id,"silver") && R()<.6) grant(p.id,T.silver.cap,a.staff[0]);
+        T.gold.el.forEach(s=>{if(R()<.06)grant(p.id,s,a.staff[0]);});
+      } else {
+        const pr = p.role==="admin"?.25:.12;
+        [...T.bronze.req,...T.bronze.el].forEach(s=>{if(R()<pr)grant(p.id,s,a.staff[0]);});
+        if(p.role==="admin" && capUnlocked(p.id,a.id,"bronze")) grant(p.id,T.bronze.cap,a.staff[0]);
+      }
+    });
+  });
+  // Sample picks by position, so the demo works with the real skill list (pick(area,tier,"req"|"el",n) or "cap")
+  const pick=(a,t,k,i=0)=>{const T=AREAS[a]?.tiers[t]; if(!T) return null; return k==="cap"?T.cap:(T[k][i]||T[k==="req"?"el":"req"][i]||null);};
+  // Jordan (leaving) is the extra Woodshop Gold holder to show graduation risk
+  [pick("wood","gold","req",0),pick("wood","gold","el",1),pick("wood","silver","cap"),pick("wood","silver","req",0),pick("wood","silver","req",1),pick("wood","silver","el",0),pick("wood","silver","el",2)].forEach(s=>grant("jordan",s,"dana"));
+  [pick("metal","silver","req",0),pick("metal","silver","req",1),pick("metal","silver","el",2),pick("metal","silver","el",1),pick("metal","silver","cap"),pick("metal","gold","el",0)].forEach(s=>grant("ben",s,"dana"));
+  // pending requests
+  [["chris",pick("wood","silver","req",0)],["alexis",pick("laser","silver","req",0)],["maya",pick("tex","silver","el",1)],["avery",pick("elec","silver","el",0)],["taylor",pick("cer","silver","req",0)],["riley",pick("wood","bronze","req",0)]]
+    .filter(([p,s])=>s).forEach(([p,s],i)=>{ if(!has(p,s)) S.requests.push({id:reqSeq++,pid:p,sid:s,status:"requested",date:daysAgo(i+1),reviewer:null,note:""}); });
+  seedDates();
+  S.accountReqs.push({id:1,name:"Jamie Fox",username:"jfox2",date:daysAgo(1),status:"pending"});
+  [["chris",pick("wood","gold","req",0)],["avery",pick("elec","silver","el",1)],["maya",pick("des","bronze","req",0)],["alexis",pick("metal","bronze","req",0)],["riley",pick("rp","bronze","req",0)]].filter(([p,s])=>s).forEach(([p,s])=>S.interests.add(key(p,s)));
+}
+
+/* ============ LOGIC ============ */
+const person = id=>PEOPLE.find(p=>p.id===id);
+const has = (p,s)=>S.certs.has(key(p,s));
+const pendingReq = (p,s)=>S.requests.find(r=>r.pid===p&&r.sid===s&&r.status==="requested");
+const leaving = p=>{ if(!p.end) return false; const d=(new Date(p.end)-today)/864e5; return d<=RISK_DAYS; };
+const holders = s=>PEOPLE.filter(p=>p.active&&has(p.id,s));
+const holdersAfter = s=>holders(s).filter(p=>!leaving(p));
+const live = ids=>ids.filter(id=>!SKILLS[id].retired);
+const areaList = ()=>Object.values(AREAS);
+const liveSkills = ()=>Object.values(SKILLS).filter(s=>!s.retired && AREAS[s.area]);
+function progress(pid,area,tier){
+  const T=AREAS[area].tiers[tier], req=live(T.req), el=live(T.el);
+  const elN=Math.min(AREAS[area].rules[tier].el, el.length);
+  const r=req.filter(s=>has(pid,s)).length;
+  const e=el.filter(s=>has(pid,s)).length;
+  return {r, e:Math.min(e,elN), reqN:req.length, elN, unlocked: r>=req.length && e>=elN && (req.length+elN)>0, earned: has(pid,T.cap)};
+}
+const isStaff = u=> u?.role==="admin" || u?.role==="lead";
+const canEdit = (u,area)=> isStaff(u);
+let idSeq=1; const newId = p=>`${p}-new${idSeq++}`;
+const capUnlocked=(p,a,t)=>progress(p,a,t).unlocked;
+function topTier(pid,area){ let top=null; TIERS.forEach(t=>{ if(has(pid,AREAS[area].tiers[t].cap)) top=t; }); return top; }
+const me = ()=>person(S.user);
+/* area staff: the people checked for an area in Coverage & admin > Area staff */
+const areaStaff = areaId=>(AREAS[areaId]?.staff||[]).map(person).filter(p=>p&&p.active&&isStaff(p));
+const staffNames = areaId=>areaStaff(areaId).map(p=>p.name).join(", ");
+const leadName = areaId=>{ const n=staffNames(areaId); return n?`NIS staff (${n})`:"NIS staff"; };
+const primaryAreas = pid=>areaList().filter(a=>(a.staff||[]).includes(pid));
+const canApprove = (u,sid)=> isStaff(u);
+const initials = n=>n.split(" ").map(x=>x[0]).join("").slice(0,2);
+const toDate = d=>new Date(String(d).length>10?d:d+"T00:00");
+const fmt = d=>toDate(d).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+const fmtDT = d=>toDate(d).toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+function addLog(text){ S.log.unshift({date:new Date().toISOString().slice(0,10),text}); }
+
+function certify(pid,sid,by,src){ grant(pid,sid,by,src,nowISO()); }
+
+/* ============ RENDER: SHELL ============ */
+const $ = s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function renderUserSel(){
+  if(LIVE){ const u=me(); $("#who").innerHTML = u?`<span>Signed in as <b>${esc(u.name)}</b></span><button class="btn small" data-act="pwForm">Change password</button><button class="btn small" data-act="signout">Sign out</button>`:""; return; }
+  $("#userSel").innerHTML = ["admin","intern"].map(r=>`<optgroup label="${ROLE_NAME[r]}">`+
+    PEOPLE.filter(p=>p.role===r&&p.active).map(p=>`<option value="${p.id}" ${p.id===S.user?"selected":""}>${esc(p.name)}${r==="admin"&&primaryAreas(p.id).length?" ("+primaryAreas(p.id).map(a=>a.name).join(", ")+")":""}</option>`).join("")+`</optgroup>`).join("")
+    + `<optgroup label="Not signed in"><option value="__out">Sign-in page (preview)</option></optgroup>`;
+}
+const pendingAccounts = ()=>S.accountReqs.filter(r=>r.status==="pending");
+function queueFor(u){ const mine=r=>(AREAS[SKILLS[r.sid]?.area]?.staff||[]).includes(u.id)?0:1; return S.requests.filter(r=>r.status==="requested" && canApprove(u,r.sid)).sort((a,b)=>mine(a)-mine(b)); }
+function renderNav(){
+  const u=me(); const items=[["tree","Skills"],["profile","My profile"]];
+  if(isStaff(u)) items.push(["approvals","Approvals"]);
+  if(isStaff(u)) items.push(["admin","Coverage & admin"],["growth","Growth"]);
+  if(!items.find(i=>i[0]===S.view)) S.view="tree";
+  const q=queueFor(u).length+(isStaff(u)?pendingAccounts().length:0);
+  $("#nav").innerHTML = items.map(([v,l])=>`<button class="${S.view===v?"on":""}" data-view="${v}">${l}${v==="approvals"&&q?`<span class="ct">${q}</span>`:""}</button>`).join("");
+}
+function render(){ applyAreaColors(); if(!areaList().length){ renderNav(); $("#main").innerHTML=`<div class="card empty">No areas yet. ${LIVE?"Run 2_starter_content.sql in Supabase, or ask an admin to add an area.":""}</div>`+(me()?.role==="admin"?`<div style="text-align:center;margin-top:10px"><button class="btn primary" data-act="addArea">+ Add the first area</button></div>`:""); return; }
+  renderNav(); ({tree:renderTree,profile:renderProfile,approvals:renderApprovals,admin:renderAdmin,growth:renderGrowth})[S.view](); if(S.selected) renderDrawer(); }
+
+/* ============ TREE ============ */
+const BAND_W=388, GAP=14, PADX=10, ROWH=98, LEFT_W=256, CAP_W=106, BOX_X=10, BOX_TOP=58, HEAD=30;
+function layout(a){
+  // Two stacked boxes per tier (Required on top, Select N below) and a capstone box spanning both.
+  let rq=1, el=1;
+  TIERS.forEach(t=>{ rq=Math.max(rq,Math.ceil(live(a.tiers[t].req).length/2)); el=Math.max(el,Math.ceil(live(a.tiers[t].el).length/2)); });
+  const req={y:BOX_TOP,h:HEAD+rq*ROWH+12}, elb={y:BOX_TOP+HEAD+rq*ROWH+12+14,h:HEAD+el*ROWH+12};
+  const bottom=elb.y+elb.h, H=bottom+14, pos={};
+  TIERS.forEach((t,ti)=>{
+    const bx=PADX+ti*(BAND_W+GAP), T=a.tiers[t];
+    const place=(ids,box)=>ids.forEach((id,i)=>{ pos[id]={x:bx+BOX_X+(i%2?LEFT_W*0.75:LEFT_W*0.25), y:box.y+HEAD+30+Math.floor(i/2)*ROWH}; });
+    place(live(T.req),req); place(live(T.el),elb);
+    pos[T.cap]={x:bx+BOX_X+LEFT_W+8+CAP_W/2, y:Math.round((BOX_TOP+bottom)/2-22)};
+  });
+  return {pos,H,req,elb,bottom};
+}
+function wrap(name,max=17,maxLines=3){
+  const w=String(name).split(" "); const lines=[]; let cur="";
+  w.forEach(x=>{ if((cur+" "+x).trim().length>max && cur){lines.push(cur);cur=x;} else cur=(cur+" "+x).trim(); });
+  if(cur) lines.push(cur);
+  if(lines.length>maxLines){ lines.length=maxLines; lines[maxLines-1]=lines[maxLines-1].replace(/.{0,2}$/,"")+"…"; }
+  return lines;
+}
+function covColor(n){ return n===0?"var(--cov0)":n===1?"var(--cov1)":n===2?"var(--cov2)":"var(--cov3)"; }
+function boxSVG(x,y,w,h,t,title,count,met){
+  const stroke=met?`var(--${t})`:"var(--line)";
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--panel)" fill-opacity=".72" stroke="${stroke}" stroke-width="${met?2:1.5}"/>
+    <text x="${x+12}" y="${y+20}" font-size="11" font-weight="800" letter-spacing="1" fill="var(--muted)">${title}</text>
+    ${count?`<text x="${x+w-12}" y="${y+20}" text-anchor="end" font-size="11.5" font-weight="700" fill="${met?`var(--${t})`:"var(--muted)"}">${met?"✓ ":""}${count}</text>`:""}`;
+}
+
+function renderTree(){
+  if(!AREAS[S.area]) S.area=areaList()[0].id;
+  const a=AREAS[S.area], u=me(), editable=canEdit(u,a.id);
+  if(!editable) S.edit=false;
+  const tabs = areaList().map(x=>{const tt=topTier(u.id,x.id);return `<button class="${x.id===S.area?"on":""}" data-area="${x.id}" style="${acVars(x.id)}"><i class="adot"></i>${esc(x.name)}${tt?`<span class="chip ${tt}" style="padding:0 6px;font-size:10px">${TIER_NAME[tt][0]}</span>`:""}</button>`}).join("")
+     + (S.edit && isStaff(u) ? `<button data-act="addArea" style="border-style:dashed">+ New area</button>`:"");
+  const retired = Object.values(SKILLS).filter(s=>s.area===a.id && s.retired);
+  $("#main").innerHTML = `
+   <div class="toolrow">
+     <div><h2>${esc(a.name)}</h2><div class="muted">Area staff: <b>${esc(staffNames(a.id)||"none yet")}</b> · Each tier: all required skills + the set number of electives unlock the capstone. Tiers can be earned in any order.</div></div>
+     <div style="display:flex;gap:12px;align-items:center">
+       ${S.edit?"":`<label class="switch"><input type="checkbox" id="covT" ${S.coverage?"checked":""}> Show team coverage</label>`}
+       ${editable?`<button class="btn ${S.edit?"primary":""}" data-act="toggleEdit">${S.edit?"Done editing":"Edit tree"}</button>`:""}
+     </div>
+   </div>
+   <div class="tabs">${tabs}</div>
+   ${S.edit?editPanel(a,u,retired):""}
+   <div class="mapwrap" style="${acVars(a.id)};${S.edit?"outline:2px dashed var(--accent);outline-offset:-2px":""}">${treeSVG(a,u)}</div>
+   <div class="legend" style="margin-top:10px">
+     ${S.edit ? `<span><b>Edit mode:</b> click any node to rename it, change its details, switch required/elective, or retire it. Renames update everyone's records automatically.</span>`
+     : S.coverage
+       ? `<span><i style="background:var(--cov0);border-color:var(--cov0)"></i>0 holders</span><span><i style="background:var(--cov1);border-color:var(--cov1)"></i>1 holder (needs coverage)</span><span><i style="background:var(--cov2);border-color:var(--cov2)"></i>2</span><span><i style="background:var(--cov3);border-color:var(--cov3)"></i>3+</span>`
+       : `<span><i style="background:var(--a-${a.id});border-color:var(--a-${a.id}-line);border-radius:3px"></i>Earned by ${esc(u.name.split(" ")[0])}</span><span><i style="border-color:var(--pending)"></i>Sign-off requested</span><span><i></i>Not yet earned</span><span><i style="border-width:3px;border-radius:3px"></i>Required (square)</span><span><i></i>Elective (circle)</span><span>Hexagon = capstone (bronze, silver, gold)</span>`}
+   </div>`;
+}
+function editPanel(a,u,retired){
+  return `<div class="card" style="margin-bottom:12px;border-color:var(--accent)">
+    <div class="toolrow"><h3 style="margin:0">Editing ${esc(a.name)}</h3><span class="muted" style="font-size:12px">Changes go live immediately for everyone.</span></div>
+    ${isStaff(u)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+       <label>Area name <input id="areaName" value="${esc(a.name)}"></label>
+       <button class="btn small" data-act="saveArea">Save area</button>
+       <span class="muted" style="font-size:13px">Area staff: <b>${esc(staffNames(a.id)||"none yet")}</b>. Change them in the Area staff table under Coverage &amp; admin.</span></div>`:""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+       <b style="font-size:13px">Area colour</b>
+       <div class="swatches">${AREA_PALETTE.map(p=>`<button type="button" title="${p.name} ${p.hex}" aria-label="${p.name}" data-act="areaColor" data-color="${p.hex}" class="${areaColor(a.id).toLowerCase()===p.hex?"on":""}" style="background:${p.hex}"></button>`).join("")}</div>
+       <label style="font-size:13px">Custom <input type="color" id="areaColorPick" value="${areaColor(a.id)}" style="width:44px;height:30px;padding:2px;vertical-align:middle"></label>
+       <span class="muted" style="font-size:12px">Sets this area's colour on the Skill tree tab, every profile web and the header. Scarlet is reserved for buttons.</span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      ${TIERS.map(t=>{const T=a.tiers[t];const nEl=live(T.el).length;return `<div style="background:var(--${t}-soft);border-radius:10px;padding:10px">
+        <b style="color:var(--${t})">${TIER_NAME[t]}</b> <span class="muted" style="font-size:12px">${live(T.req).length} required · ${nEl} electives</span>
+        <div style="margin:8px 0;font-size:13px">Electives needed <input type="number" min="0" max="${nEl}" value="${Math.min(a.rules[t].el,nEl)}" data-rule="${t}" style="width:60px"> of ${nEl}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="add" data-tier="${t}" data-kind="req">+ Required skill</button><button class="btn small" data-act="add" data-tier="${t}" data-kind="el">+ Elective skill</button></div></div>`}).join("")}
+    </div>
+    ${retired.length?`<div class="sect"><h3>Retired skills (${retired.length})</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Hidden from the tree but kept on the records of people who earned them.</div>
+      <ul class="plist">${retired.map(s=>`<li><span class="grow">${esc(s.name)} <span class="pill ${s.tier}">${TIER_NAME[s.tier]}</span><span class="muted" style="font-size:12px">${PEOPLE.filter(p=>has(p.id,s.id)).length} on record</span></span><button class="btn small" data-act="restore" data-sid="${s.id}">Restore</button></li>`).join("")}</ul></div>`:""}
+  </div>`;
+}
+function treeSVG(a,u){
+  const W = PADX*2 + BAND_W*3 + GAP*2; const L=layout(a), {pos,H}=L;
+  const showMine = !S.coverage && !S.edit;
+  let s=`<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a.name)} skill tree">`;
+  TIERS.forEach((t,ti)=>{
+    const bx=PADX+ti*(BAND_W+GAP), T=a.tiers[t], pr=progress(u.id,a.id,t);
+    const nReq=live(T.req).length, nEl=live(T.el).length, need=pr.elN;
+    s+=`<rect x="${bx}" y="8" width="${BAND_W}" height="${H-12}" rx="14" fill="var(--${t}-soft)" opacity=".75"/>`;
+    s+=`<text x="${bx+14}" y="38" font-weight="800" font-size="16" fill="var(--${t})" letter-spacing="1.5">${TIER_NAME[t].toUpperCase()}</text>`;
+    const lx=bx+BOX_X, cx=lx+LEFT_W+8;
+    s+=boxSVG(lx,L.req.y,LEFT_W,L.req.h,t,"REQUIRED", showMine?`${pr.r}/${nReq}`:`${nReq}`, showMine&&nReq>0&&pr.r>=nReq);
+    s+=boxSVG(lx,L.elb.y,LEFT_W,L.elb.h,t,`SELECT ${need} OF ${nEl}`, showMine?`${pr.e}/${need}`:"", showMine&&pr.e>=need&&nEl>0);
+    s+=boxSVG(cx,L.req.y,CAP_W,L.bottom-L.req.y,t,"CAPSTONE","", showMine&&pr.earned);
+    if(!nReq) s+=`<text x="${lx+LEFT_W/2}" y="${L.req.y+HEAD+34}" text-anchor="middle" font-size="12" fill="var(--muted)">No required skills</text>`;
+    if(!nEl) s+=`<text x="${lx+LEFT_W/2}" y="${L.elb.y+HEAD+34}" text-anchor="middle" font-size="12" fill="var(--muted)">No electives</text>`;
+    // arrows from each box into the capstone box
+    [L.req.y+L.req.h/2, L.elb.y+L.elb.h/2].forEach(y=>{ s+=`<polygon points="${lx+LEFT_W+1},${y-6} ${lx+LEFT_W+8},${y} ${lx+LEFT_W+1},${y+6}" fill="var(--${t})" opacity=".8"/>`; });
+  });
+  TIERS.forEach(t=>{
+    const T=a.tiers[t];
+    [...live(T.req),...live(T.el)].forEach(id=>s+=nodeSVG(id,pos[id],u));
+    s+=capSVG(T.cap,pos[T.cap],u);
+  });
+  return s+`</svg>`;
+}
+function nodeSVG(id,p,u){
+  const sk=SKILLS[id], t=sk.tier, n=holders(id).length;
+  const mine=has(u.id,id), pend=pendingReq(u.id,id);
+  const r=24;
+  let fill="var(--node-bg)", stroke=`var(--${t})`, inner="";
+  if(S.edit){ inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--${t})">✎</text>`; }
+  else if(S.coverage){ fill=covColor(n); stroke=covColor(n); inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${n}</text>`; }
+  else if(mine){ fill="var(--ac)"; stroke="var(--ac-line)"; inner=`<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ac-on)">✓</text>`; }
+  else if(pend){ stroke="var(--pending)"; inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--pending)">…</text>`; }
+  const sw = sk.kind==="req"?4.5:3.5, isSq = sk.kind==="req";
+  let lbl=""; wrap(sk.name).forEach((l,i)=>lbl+=`<text class="lbl" x="${p.x}" y="${p.y+r+15+i*13}" text-anchor="middle">${esc(l)}</text>`);
+  const sel = S.selected===id?(isSq?`<rect class="sel" x="${p.x-r-7}" y="${p.y-r-7}" width="${2*r+14}" height="${2*r+14}" rx="9"/>`:`<circle class="sel" cx="${p.x}" cy="${p.y}" r="${r+7}"/>`):"";
+  const ringCls=`ring ${pend&&!S.coverage&&!S.edit?"pend":""}`;
+  const shape = isSq ? `<rect class="${ringCls}" x="${p.x-r+1}" y="${p.y-r+1}" width="${2*r-2}" height="${2*r-2}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+                     : `<circle class="${ringCls}" cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  return `<g class="node" data-sid="${id}" tabindex="0">${sel}${shape}${inner}${lbl}<title>${esc(sk.name)}</title></g>`;
+}
+function hexPts(cx,cy,r){let a=[];for(let i=0;i<6;i++){const ang=Math.PI/180*(60*i-90);a.push((cx+r*Math.cos(ang)).toFixed(1)+","+(cy+r*Math.sin(ang)).toFixed(1));}return a.join(" ");}
+function capSVG(id,p,u){
+  const sk=SKILLS[id], t=sk.tier, n=holders(id).length, pr=progress(u.id,sk.area,t), pend=pendingReq(u.id,id);
+  const r=38; let fill="var(--locked)", stroke="var(--locked)", inner, sw=3;
+  if(S.edit){ fill="var(--node-bg)"; stroke=`var(--${t})`; inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--${t})">✎ Edit</text>`; }
+  else if(S.coverage){ fill=covColor(n); stroke=fill; inner=`<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${n}</text>`; }
+  else if(pr.earned){ fill=`var(--${t})`; stroke=fill; inner=`<text x="${p.x}" y="${p.y+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">✓</text>`; }
+  else if(pend){ fill="var(--node-bg)"; stroke="var(--pending)"; sw=4; inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pending)">Requested</text>`; }
+  else if(pr.unlocked){ fill="var(--node-bg)"; stroke=`var(--${t})`; sw=5; inner=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--${t})">READY</text>`; }
+  else { inner=`<text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">LOCKED</text>`; }
+  let lbl=""; wrap(sk.name,14,4).forEach((l,i)=>lbl+=`<text class="lbl" x="${p.x}" y="${p.y+r+16+i*13}" text-anchor="middle" font-weight="700">${esc(l)}</text>`);
+  const sel = S.selected===id?`<polygon class="sel" points="${hexPts(p.x,p.y,r+8)}"/>`:"";
+  return `<g class="node" data-sid="${id}" tabindex="0">${sel}<polygon class="ring ${pend&&!S.coverage&&!S.edit?"pend":""}" points="${hexPts(p.x,p.y,r)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>${inner}${lbl}<title>${esc(sk.name)}</title></g>`;
+}
+function editDrawer(sk){
+  const n=PEOPLE.filter(p=>has(p.id,sk.id)).length;
+  $("#drawer").innerHTML = `
+   <button class="x" data-act="close" aria-label="Close">×</button>
+   <div><span class="pill ${sk.tier}">${TIER_NAME[sk.tier]}</span><span class="pill">${esc(AREAS[sk.area].name)}</span><span class="pill" style="background:var(--accent);color:#fff">Editing</span></div>
+   <h2 style="margin:10px 0 4px">Edit ${sk.kind==="cap"?"capstone":"skill"}</h2>
+   <div class="muted" style="font-size:12px;margin-bottom:12px">${n} ${n===1?"person holds":"people hold"} this. Changes, including renames, update their records automatically.</div>
+   <div style="display:grid;gap:10px">
+     <label>Name<br><input id="eName" value="${esc(sk.name)}" style="width:100%"></label>
+     ${sk.kind!=="cap"?`<label>Type<br><select id="eKind" style="width:100%"><option value="req" ${sk.kind==="req"?"selected":""}>Required</option><option value="el" ${sk.kind==="el"?"selected":""}>Elective</option></select></label>
+     <label>Tier<br><select id="eTier" style="width:100%">${TIERS.map(t=>`<option value="${t}" ${t===sk.tier?"selected":""}>${TIER_NAME[t]}</option>`).join("")}</select></label>`:""}
+     <label>Description<br><textarea id="eDesc" rows="3" style="width:100%">${esc(sk.desc)}</textarea></label>
+     <label>Steps (one per line)<br><textarea id="eSteps" rows="5" style="width:100%">${esc(sk.steps.join("\n"))}</textarea></label>
+     <label>Estimated time<br><input id="eTime" value="${esc(sk.time)}" style="width:100%"></label>
+   </div>
+   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+     <button class="btn primary" data-act="saveSkill">Save</button>
+     ${sk.kind!=="cap"?`<button class="btn" data-act="retire" style="color:var(--bad)">Retire skill</button>`:""}
+     <button class="btn" data-act="close">Cancel</button>
+   </div>
+   ${sk.kind!=="cap"?`<div class="muted" style="font-size:12px;margin-top:10px">Retiring hides the skill from the tree and from unlock rules. Anyone who earned it keeps it on their record, and it can be restored later.</div>`:""}`;
+  $("#drawer").classList.add("open");
+}
+
+/* ============ DRAWER ============ */
+function renderDrawer(){
+  const sk=SKILLS[S.selected]; if(!sk) return;
+  if(S.edit && S.view==="tree") return editDrawer(sk);
+  const u=me(), a=AREAS[sk.area], hs=holders(sk.id), after=holdersAfter(sk.id).length;
+  const mine=has(u.id,sk.id), pend=pendingReq(u.id,sk.id), pr=progress(u.id,sk.area,sk.tier);
+  const interested=PEOPLE.filter(p=>S.interests.has(key(p.id,sk.id)));
+  const iWant=S.interests.has(key(u.id,sk.id));
+  let action="";
+  if(mine){ const c=S.certs.get(key(u.id,sk.id)); action=`<div class="card" style="background:var(--${sk.tier}-soft);border-color:transparent"><b>You hold this ${sk.kind==="cap"?"capstone":"skill"}.</b><div class="muted">Signed off by ${esc(person(c.by)?.name||c.by)} on ${fmtDT(c.at)}${c.source==="override"?" (staff override)":c.source==="self"?" (added by you, staff)":""}</div></div>`; }
+  else if(pend){ action=`<div class="card" style="border-color:var(--pending)"><b style="color:var(--pending)">Sign-off requested</b><div class="muted">Sent ${fmt(pend.date)}. Waiting for ${esc(leadName(a.id))} to observe and approve.</div><button class="btn small" data-act="withdraw" data-id="${pend.id}" style="margin-top:8px">Withdraw request</button></div>`; }
+  else if(sk.kind==="cap" && !pr.unlocked){ action=`<div class="card"><b>Capstone locked</b><div class="muted">Finish all ${pr.reqN} required skills (${pr.r}/${pr.reqN}) and any ${pr.elN} electives (${pr.e}/${pr.elN}) in ${esc(a.name)} ${TIER_NAME[sk.tier]} to unlock it.</div></div>`; }
+  else if(isStaff(u)){ action=`<button class="btn primary" data-act="selfAdd">Add to my skills</button> <span class="muted" style="font-size:12px">Staff skills are added right away, no sign-off needed.</span>`; }
+  else { action=`<button class="btn primary" data-act="request">Request sign-off</button> <span class="muted" style="font-size:12px">Goes to ${esc(leadName(a.id))}</span>`; }
+  const ret = S.requests.filter(r=>r.pid===u.id&&r.sid===sk.id&&r.status==="returned").slice(-1)[0];
+  const admin = isStaff(u);
+  $("#drawer").innerHTML = `
+   <button class="x" data-act="close" aria-label="Close">×</button>
+   <div><span class="pill ${sk.tier}">${TIER_NAME[sk.tier]}</span>${sk.kind==="req"?'<span class="pill req">Required</span>':sk.kind==="el"?'<span class="pill">Elective</span>':'<span class="pill" style="background:var(--ink);color:var(--panel)">Capstone</span>'}<span class="pill">${esc(a.name)}</span></div>
+   <h2 style="margin:10px 0 6px">${esc(sk.name)}</h2>
+   <p class="muted" style="margin:0 0 10px">${esc(sk.desc)}</p>
+   <div style="font-size:13px"><b>Estimated time:</b> ${esc(sk.time)}</div>
+   <div class="sect"><h3>Steps</h3><ol class="steps">${sk.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
+   <div class="sect">${action}${ret&&!mine&&!pend?`<div class="muted" style="margin-top:8px;font-size:12px">Last request returned by ${esc(person(ret.reviewer).name)}: "${esc(ret.note||"No note")}"</div>`:""}
+     ${!mine?`<div style="margin-top:10px"><label class="switch"><input type="checkbox" data-act="interest" ${iWant?"checked":""}> I want to learn this</label></div>`:""}</div>
+   <div class="sect"><h3>Who has completed this (${hs.length}) ${hs.length<=1?'<span class="pill flag">Needs coverage</span>':after<=1?'<span class="pill risk">At risk: holders leaving</span>':""}</h3>
+     ${hs.length?`<ul class="plist">${hs.map(p=>`<li><span class="av">${initials(p.name)}</span><span class="grow">${esc(p.name)}<br><span class="muted" style="font-size:12px">${ROLE_NAME[p.role]}${leaving(p)?` · leaving ${fmt(p.end)}`:""}</span></span>${admin?`<button class="btn small" data-act="remove" data-p="${p.id}">Remove</button>`:""}</li>`).join("")}</ul>`:`<div class="muted">No one holds this yet.</div>`}
+   </div>
+   <div class="sect"><h3>Want to learn (${interested.length})</h3>${interested.length?`<ul class="plist">${interested.map(p=>`<li><span class="av">${initials(p.name)}</span><span class="grow">${esc(p.name)}</span></li>`).join("")}</ul>`:'<div class="muted">No one yet.</div>'}</div>
+   ${admin?`<div class="sect"><h3>Staff override</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Grant this to anyone directly, skipping the request and unlock rules.</div>
+     <div style="display:flex;gap:6px"><select id="grantSel" class="grow">${PEOPLE.filter(p=>!has(p.id,sk.id)).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><button class="btn" data-act="grant">Grant</button></div></div>`:""}`;
+  $("#drawer").classList.add("open");
+}
+function closeDrawer(){ S.selected=null; $("#drawer").classList.remove("open"); if(S.view==="tree") renderTree(); }
+
+/* ============ PROFILE ============ */
+function renderProfile(){
+  const u=me();
+  const total=[...S.certs.keys()].filter(k=>k.startsWith(u.id+"|")).length;
+  const pend=S.requests.filter(r=>r.pid===u.id&&r.status==="requested");
+  const retiredHeld=Object.values(SKILLS).filter(sk=>sk.retired&&has(u.id,sk.id));
+  const want=[...S.interests].filter(k=>k.startsWith(u.id+"|")).map(k=>SKILLS[k.split("|")[1]]).filter(s=>!has(u.id,s.id));
+  $("#main").innerHTML = `
+   <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+     <span class="av" style="width:56px;height:56px;font-size:18px">${initials(u.name)}</span>
+     <div class="grow"><h2>${esc(u.name)}</h2><div class="muted">${ROLE_NAME[u.role]} · ${isStaff(u)?`Area staff for: ${esc(primaryAreas(u.id).map(a=>a.name).join(", ")||"no area yet")}`:`Home area: ${esc(AREAS[u.home]?.name||"none")}`}${u.end?` · Expected end: ${fmt(u.end)}`:""}</div></div>
+     <div class="stat"><div class="n">${total}</div><div class="t">skills held</div></div>
+     <div class="printonly" style="width:100%">Nebraska Innovation Studio · Skill Tree profile · exported ${fmt(today)}</div>
+     <details class="dl noprint"><summary class="btn">Download ▾</summary><div class="dlmenu">
+       <button data-act="dlCSV"><b>Skills log (CSV)</b><small>Every skill you have earned or had removed, with dates and who signed it off. Opens in Excel.</small></button>
+       <button data-act="dlPDF"><b>Whole profile (PDF)</b><small>This page as a PDF. In the print window, choose "Save as PDF".</small></button>
+     </div></details>
+   </div>
+   ${recCardHTML(u.id)}
+   <div class="card" style="margin-bottom:18px">
+     <div class="toolrow"><h3 style="margin:0">My skill tree</h3><span class="muted" style="font-size:12px">Bronze sits closest to the center, then Silver, then Gold. Each area keeps its colour from the Skills tab. Click any node for details.</span></div>
+     ${radialSVG(u)}
+     <div class="legend" style="justify-content:center;margin-top:6px"><span><i style="border-radius:3px;border-width:3px"></i>Required (square tiles, all needed)</span><span><i></i>Elective (circles, pick N)</span><span><i style="background:var(--muted);border-color:var(--muted)"></i>Filled = earned, in the area's colour</span><span>Hexagon = capstone (bronze, silver, gold)</span></div>
+   </div>
+   <h3>Badge</h3>
+   <div class="medals" style="margin-bottom:18px">${areaList().map(a=>{const t=topTier(u.id,a.id);return `<div class="medal" style="${acVars(a.id)}"><div class="m ${t||""}">${t?TIER_NAME[t].toUpperCase():"-"}</div><b>${esc(a.name)}</b><div class="muted" style="font-size:12px">${TIERS.filter(x=>has(u.id,AREAS[a.id].tiers[x].cap)).map(x=>TIER_NAME[x]).join(", ")||"No tier yet"}</div>${TIERS.filter(x=>has(u.id,AREAS[a.id].tiers[x].cap)).map(x=>`<button class="btn small certbtn noprint" data-act="cert" data-carea="${a.id}" data-ctier="${x}" title="Open a printable ${TIER_NAME[x]} certificate">${TIER_NAME[x]} certificate</button>`).join("")}</div>`}).join("")}</div>
+   <div class="grid g2">
+     <div class="card"><h3>Progress by area</h3>${areaList().map(a=>`<div style="margin-bottom:10px"><b>${esc(a.name)}</b>${TIERS.map(t=>{const p=progress(u.id,a.id,t);const pct=p.earned?100:Math.round((p.r+p.e)/(p.reqN+p.elN+1)*100);return `<div style="display:flex;justify-content:space-between;font-size:12px" class="muted"><span>${TIER_NAME[t]}</span><span>${p.earned?"Earned":p.unlocked?"Capstone ready":`Req ${p.r}/${p.reqN} · Elect ${p.e}/${p.elN}`}</span></div><div class="prog"><span style="width:${pct}%;background:var(--${t})"></span></div>`}).join("")}</div>`).join("")}</div>
+     <div>
+       <div class="card" style="margin-bottom:14px"><h3>Pending sign-offs (${pend.length})</h3>${pend.length?`<ul class="plist">${pend.map(r=>`<li><span class="grow"><a href="#" data-open="${r.sid}">${esc(SKILLS[r.sid].name)}</a><br><span class="muted" style="font-size:12px">${esc(AREAS[SKILLS[r.sid].area].name)} ${TIER_NAME[SKILLS[r.sid].tier]} · sent ${fmt(r.date)}</span></span></li>`).join("")}</ul>`:'<div class="muted">None</div>'}</div>
+       ${retiredHeld.length?`<div class="card" style="margin-bottom:14px"><h3>Retired skills on record (${retiredHeld.length})</h3><ul class="plist">${retiredHeld.map(sk=>`<li><span class="grow">${esc(sk.name)}<br><span class="muted" style="font-size:12px">${esc(AREAS[sk.area]?.name||"")} ${TIER_NAME[sk.tier]} · no longer on the tree</span></span></li>`).join("")}</ul></div>`:""}
+       <div class="card"><h3>Want to learn (${want.length})</h3>${want.length?`<ul class="plist">${want.map(s=>{const hs=holders(s.id);return `<li><span class="grow"><a href="#" data-open="${s.id}">${esc(s.name)}</a><br><span class="muted" style="font-size:12px">Ask: ${hs.slice(0,3).map(p=>esc(p.name)).join(", ")||"no holders yet"}</span></span></li>`}).join("")}</ul>`:'<div class="muted">Mark skills with "I want to learn this" on the tree.</div>'}</div>
+     </div>
+   </div>
+   ${historyCard(u)}`;
+}
+function historyRows(pid){
+  // every sign-off event for this person, newest first; certificates without a recorded date go last
+  const ev=S.events.filter(e=>e.pid===pid&&SKILLS[e.sid]).map(e=>({...e}));
+  const seen=new Set(ev.filter(e=>e.type==="earned").map(e=>e.sid));
+  [...S.certs].forEach(([k,c])=>{ const [p,sid]=k.split("|"); if(p===pid&&!seen.has(sid)&&SKILLS[sid]) ev.push({pid,sid,type:"earned",at:c.at,by:c.by,source:c.source}); });
+  return ev.sort((a,b)=>(b.at||"")>(a.at||"")?1:-1);
+}
+function historyCard(u){
+  const rows=historyRows(u.id);
+  const kindName=k=>k==="cap"?"Capstone":k==="req"?"Required":"Elective";
+  return `<div class="card history" style="margin-top:18px">
+    <div class="toolrow"><h3 style="margin:0">Your history</h3><span class="muted" style="font-size:12px">${rows.filter(r=>r.type==="earned").length} sign-offs · newest first</span></div>
+    ${rows.length?`<table><tr><th>Date</th><th>Skill</th><th>Area</th><th>Level</th><th>Type</th><th>Signed off by</th></tr>
+      ${rows.map(r=>{const sk=SKILLS[r.sid], a=AREAS[sk.area];return `<tr style="${r.type==="removed"?"opacity:.6":""}">
+        <td style="white-space:nowrap">${r.at?fmt(r.at):'<span class="muted">Not recorded</span>'}</td>
+        <td><a href="#" data-open="${sk.id}">${esc(sk.name)}</a>${r.type==="removed"?' <span class="pill flag">Removed</span>':""}${sk.retired?' <span class="pill">Retired</span>':""}</td>
+        <td><i class="sw" style="background:var(--a-${sk.area});border-radius:2px"></i>${esc(a?.name||"")}</td>
+        <td><span class="pill ${sk.tier}">${TIER_NAME[sk.tier]}</span></td>
+        <td>${kindName(sk.kind)}</td>
+        <td>${esc(person(r.by)?.name||r.by||"")}${r.source==="override"?' <span class="muted" style="font-size:11px">(staff override)</span>':r.source==="self"?' <span class="muted" style="font-size:11px">(self-added, staff)</span>':""}</td></tr>`}).join("")}</table>`
+      :'<div class="muted">No skills earned yet. Your sign-offs will show up here with their dates.</div>'}
+  </div>`;
+}
+/* CSV of one person's history */
+function csvMine(u){ download(`nis-skills_${u.name.replace(/\W+/g,"-").toLowerCase()}_${ymd(today)}.csv`,[["date","skill","area","level","type","event","signed_off_by"],
+  ...historyRows(u.id).map(r=>{const sk=SKILLS[r.sid];return [r.at||"",sk.name,AREAS[sk.area]?.name||"",TIER_NAME[sk.tier],sk.kind==="cap"?"capstone":sk.kind==="req"?"required":"elective",r.type,person(r.by)?.name||r.by||""];})]); }
+
+/* ============ CERTIFICATE ============ */
+function certificateHTML(u,areaId,tier){
+  const a=AREAS[areaId], T=a.tiers[tier], cap=S.certs.get(key(u.id,T.cap));
+  const date=cap?.at?toDate(cap.at).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):"";
+  const metal={bronze:["#b5793f","#8a5a2b","#f5e9dc"],silver:["#8d98a4","#5f6b77","#eceff2"],gold:["#d2a21c","#9c7710","#fbf2d6"]}[tier];
+  const ac=areaColor(areaId), acInk=inkOn(ac,"#fefdfa");
+  const signer=person(cap?.by); const lead=(signer&&isStaff(signer)?signer:areaStaff(areaId)[0])?.name||"";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(u.name)} - ${esc(a.name)} ${TIER_NAME[tier]} certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:#e3e3e2}
+body{font-family:"Work Sans",Arial,sans-serif;color:#232323}
+.bar{position:sticky;top:0;background:#232323;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
+.bar button{background:#d00000;color:#fff;border:0;border-radius:4px;padding:8px 14px;font:600 14px "Work Sans",sans-serif;cursor:pointer}
+.page{width:11in;height:8.5in;margin:24px auto;background:#fefdfa;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.frame{position:absolute;inset:.35in;border:3px solid ${metal[0]};outline:1px solid ${metal[0]};outline-offset:-10px}
+.stripe{position:absolute;left:0;right:0;top:0;height:.22in;background:#d00000}
+.stripe2{position:absolute;left:0;right:0;top:.22in;height:.07in;background:${ac}}
+.inner{position:absolute;inset:.75in .9in;display:flex;flex-direction:column;align-items:center;text-align:center}
+.org{font-size:13pt;font-weight:500;letter-spacing:.02em}
+.org b{display:block;font-size:22pt;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:36pt;margin:.5in 0 .15in;letter-spacing:.01em}
+.pre{font-size:12pt;color:#6a6a68;margin:.12in 0 .04in}
+.name{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:38pt;line-height:1.1;border-bottom:1.5px solid #232323;padding:0 .3in .06in;min-width:6in}
+.what{font-size:17pt;margin:.3in 0 .1in;max-width:7.6in;line-height:1.45}
+.level{display:inline-block;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${metal[1]}}
+.area{font-weight:700;color:${acInk}}
+.skills{font-size:9.5pt;color:#6a6a68;max-width:7.8in;line-height:1.5;margin-top:.08in}
+.foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end}
+.sig{width:2.6in;text-align:center;font-size:10pt;color:#6a6a68}
+.sig .line{border-top:1px solid #232323;margin-bottom:4px;height:.45in}
+.sig .who{color:#232323;font-weight:600;font-size:11pt}
+.seal{width:2.6in;height:2.6in;border-radius:50%;background:radial-gradient(circle at 35% 30%,${metal[2]},${metal[0]} 70%);border:9px solid ${ac};display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.seal b{font-size:28pt;letter-spacing:.1em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.seal small{font-size:12pt;letter-spacing:.06em;margin-top:2px;max-width:2in;text-align:center;line-height:1.2;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@media print{html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}}
+</style></head><body>
+<div class="bar">Landscape, letter size. <button onclick="print()">Print or save as PDF</button></div>
+<div class="page"><div class="stripe"></div><div class="stripe2"></div><div class="frame"></div>
+ <div class="inner">
+  <div class="org"><b>Nebraska Innovation Studio</b></div>
+  <h1>Certificate of Skill Achievement</h1>
+  <div class="pre">This certifies that</div>
+  <div class="name">${esc(u.name)}</div>
+  <div class="what">has earned the <span class="level">${TIER_NAME[tier]}</span> level in <span class="area">${esc(a.name)}</span></div>
+  <div class="foot">
+   <div class="sig"><div class="line"></div><div class="who">${esc(lead)}</div>NIS staff, ${esc(a.name)}</div>
+   <div class="seal"><b>${TIER_NAME[tier].toUpperCase()}</b><small>${esc(a.name)}</small></div>
+   <div class="sig"><div class="line" style="display:flex;align-items:flex-end;justify-content:center;font-size:12pt;color:#232323">${date}</div><div class="who">Date awarded</div>Nebraska Innovation Studio</div>
+  </div>
+ </div></div>
+</body></html>`;
+}
+function openCertificate(u,areaId,tier){
+  const w=window.open(URL.createObjectURL(new Blob([certificateHTML(u,areaId,tier)],{type:"text/html"})),"_blank");
+  if(!w) toast("Your browser blocked the new tab. Allow pop-ups for this page, then try again.");
+}
+
+/* ============ PROFILE: RADIAL SKILL TREE ============ */
+// Ring radii grow when there are more areas (narrower wedges) or longer rows of skills, so groups never overlap.
+let RING = {bronze:{s:152,c:208}, silver:{s:268,c:324}, gold:{s:384,c:440}};
+function sizeRings(areas){
+  const wedgeRad=2*Math.PI/Math.max(areas.length,1), fit=.78, tileW=2*NODE_R+1, step=2*NODE_R+1;
+  const rowPx=t=>Math.max(0,...areas.map(a=>{const nR=live(a.tiers[t].req).length,k=live(a.tiers[t].el).length;return nR*tileW+(nR&&k?16:0)+k*step;}));
+  let prev=0; const out={};
+  TIERS.forEach((t,i)=>{ const s=Math.max(i===0?152:prev+60, rowPx(t)/(wedgeRad*fit)); out[t]={s:Math.round(s),c:Math.round(s+56)}; prev=out[t].c; });
+  RING=out; return out;
+}
+const NODE_R = 9;
+function polar(r,deg){const a=(deg-90)*Math.PI/180;return {x:+(r*Math.cos(a)).toFixed(1),y:+(r*Math.sin(a)).toFixed(1)};}
+function arcPath(r,a0,a1){const p=polar(r,a0),q=polar(r,a1);return `M${p.x},${p.y} A${r},${r} 0 0 1 ${q.x},${q.y}`;}
+function sectorPath(r0,r1,a0,a1){const p=polar(r1,a0),q=polar(r1,a1),s=polar(r0,a1),e=polar(r0,a0);
+  return `M${e.x},${e.y} L${p.x},${p.y} A${r1},${r1} 0 0 1 ${q.x},${q.y} L${s.x},${s.y} A${r0},${r0} 0 0 0 ${e.x},${e.y}Z`;}
+function radialSVG(u){
+  const areas=areaList(), n=areas.length, wedge=360/n;
+  sizeRings(areas); const OUT=RING.gold.c+32, LBL=RING.gold.c+46, VB=LBL+30, VBX=LBL+175;
+  let bg="", edges="", nodes="", labels="", defs="";
+  const line=(a,b,lit,dash)=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lit?"var(--ac-line)":"var(--line)"}" stroke-width="${lit?3:1.3}" ${dash?'stroke-dasharray="3 4"':""}/>`;
+  areas.forEach((a,ai)=>{
+    const c=ai*wedge, av=acVars(a.id);
+    // wedge: light tint of the area colour, thin divider
+    bg+=`<path d="${sectorPath(52,OUT,c-wedge/2,c+wedge/2)}" fill="var(--a-${a.id}-tint)" opacity=".85"/>`;
+    const d=polar(OUT,c-wedge/2); bg+=`<line x1="0" y1="0" x2="${d.x}" y2="${d.y}" stroke="var(--panel)" stroke-width="3"/>`;
+    let parent={x:0,y:0,on:true};
+    let g="";
+    TIERS.forEach(t=>{
+      const T=a.tiers[t], R=RING[t].s, req=live(T.req), el=live(T.el), pr=progress(u.id,a.id,t);
+      const capP=polar(RING[t].c,c), capOn=has(u.id,T.cap);
+      // Two groups side by side along the ring: REQUIRED (touching tapered tiles) then PICK N (touching circles)
+      const D=180/Math.PI, k=el.length, nR=req.length;
+      const tileW=2*NODE_R+1, step=(2*NODE_R+1);           // arc length per tile / per circle, in px
+      const gapPx=nR&&k?16:0, total=nR*tileW+gapPx+k*step;  // whole row, in px along the ring
+      let pos=c-total/2/R*D;                                // start angle (counter-clockwise end)
+      // required always comes first going clockwise, so neighbouring wedges never put two labels side by side
+      const bottom=false; let reqA0,reqA1,elA0,elA1;
+      if(!bottom){ reqA0=pos; reqA1=pos+nR*tileW/R*D; elA0=reqA1+gapPx/R*D; elA1=elA0+k*step/R*D; }
+      else { elA0=pos; elA1=pos+k*step/R*D; reqA0=elA1+gapPx/R*D; reqA1=reqA0+nR*tileW/R*D; }
+      const reqMid=(reqA0+reqA1)/2, elMid=(elA0+elA1)/2;
+      const reqPts=req.map((id,i)=>({id,a0:reqA0+i*tileW/R*D,a1:reqA0+(i+1)*tileW/R*D,on:has(u.id,id)}));
+      const elPts=el.map((id,i)=>({id,...polar(R,elA0+(i+.5)*step/R*D),on:has(u.id,id)}));
+      const reqMet=pr.r>=pr.reqN, met=pr.e>=pr.elN && k>0;
+      const H=NODE_R+3;
+      // edges: parent -> each group (inner edge), each group (outer edge) -> capstone
+      if(nR){ g+=line(parent,polar(R-H,reqMid),reqMet&&parent.on); g+=line(polar(R+H,reqMid),capP,reqMet&&capOn); }
+      if(k){ g+=line(parent,polar(R-H,elMid),met&&parent.on); g+=line(polar(R+H,elMid),capP,met&&capOn); }
+      if(!k&&!nR) g+=line(parent,capP,false,true);
+      // group label along the inside of the ring ("under" the group), flipped on the bottom half so it reads upright
+      const groupLabel=(mid,halfDeg,text,id)=>{ const flip=c>90&&c<270, lr=R-H-(flip?6:13), span=Math.max(halfDeg,48/lr*D);
+        const pa=polar(lr,flip?mid+span:mid-span), pb=polar(lr,flip?mid-span:mid+span);
+        defs+=`<path id="${id}" d="M${pa.x},${pa.y} A${lr},${lr} 0 0 ${flip?0:1} ${pb.x},${pb.y}"/>`;
+        labels+=`<text font-size="9.5" font-weight="700" letter-spacing=".5" fill="var(--a-${a.id}-ink)" class="lbl"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${text}</textPath></text>`; };
+      if(nR) groupLabel(reqMid,(reqA1-reqA0)/2,"REQUIRED",`rq-${a.id}-${t}`);
+      if(k){ nodes+=`<path d="${arcPath(R,elA0+NODE_R/R*D,elA1-NODE_R/R*D)}" fill="none" stroke="${met?"var(--ac)":"var(--line)"}" stroke-opacity="${met?.35:1}" stroke-width="${2*NODE_R+8}" stroke-linecap="round"/>`;
+        groupLabel(elMid,(elA1-elA0)/2,`PICK ${pr.elN}`,`pk-${a.id}-${t}`); }
+      const glow=on=>on?'filter="url(#glow)"':"";
+      reqPts.forEach(p=>{ const sk=SKILLS[p.id], r0=R-NODE_R, r1=R+NODE_R;
+        nodes+=`<g class="cnode" data-open="${p.id}" style="${av}"><path d="${sectorPath(r0,r1,p.a0,p.a1)}" fill="${p.on?"var(--ac)":"var(--node-bg)"}" stroke="${p.on?"var(--ac-line)":"var(--muted)"}" stroke-width="2" stroke-linejoin="round" ${glow(p.on)}/><title>${esc(sk.name)} (${a.name}, ${TIER_NAME[t]} required)${p.on?" - earned":""}</title></g>`; });
+      elPts.forEach(p=>{ const sk=SKILLS[p.id];
+        nodes+=`<g class="cnode" data-open="${p.id}" style="${av}"><circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" fill="${p.on?"var(--ac)":"var(--node-bg)"}" stroke="${p.on?"var(--ac-line)":"var(--muted)"}" stroke-width="1.8" ${glow(p.on)}/><title>${esc(sk.name)} (${a.name}, ${TIER_NAME[t]} elective, pick ${pr.elN} of ${k})${p.on?" - earned":""}</title></g>`; });
+      // capstone keeps its bronze / silver / gold colour
+      const cs=SKILLS[T.cap];
+      const cfill=capOn?`var(--${t})`:pr.unlocked?"var(--node-bg)":"var(--locked)", cstroke=capOn||pr.unlocked?`var(--${t})`:"var(--muted)";
+      nodes+=`<g class="cnode" data-open="${T.cap}"><polygon points="${hexPts(capP.x,capP.y,15)}" fill="${cfill}" stroke="${cstroke}" stroke-width="${pr.unlocked&&!capOn?3.5:2}" ${glow(capOn)}/>${capOn?`<text x="${capP.x}" y="${capP.y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">✓</text>`:""}<title>${esc(cs.name)} (${a.name}, ${TIER_NAME[t]} capstone)${capOn?" - earned":pr.unlocked?" - ready":""}</title></g>`;
+      parent={...capP,on:capOn};
+    });
+    edges+=`<g style="${av}">${g}</g>`;
+    const lp=polar(LBL,c), top=topTier(u.id,a.id);
+    const anc=lp.x>40?"start":lp.x<-40?"end":"middle";
+    labels+=`<text x="${lp.x}" y="${lp.y-2}" text-anchor="${anc}" font-size="15" font-weight="700" fill="var(--a-${a.id}-ink)">${esc(a.name)}</text>`;
+    labels+=`<text x="${lp.x}" y="${lp.y+15}" text-anchor="${anc}" font-size="12" font-weight="700" fill="${top?`var(--${top})`:"var(--muted)"}">${top?TIER_NAME[top]:"Not started"}</text>`;
+  });
+  // tier rings in bronze / silver / gold
+  TIERS.forEach(t=>{ bg+=`<circle r="${RING[t].c}" fill="none" stroke="var(--${t})" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 5"/>`; });
+  const held=liveSkills().filter(s=>has(u.id,s.id)).length, tot=liveSkills().length;
+  const center=`<circle r="46" fill="var(--panel)" stroke="var(--accent)" stroke-width="3"/><text y="-3" text-anchor="middle" font-size="19" font-weight="800" fill="var(--ink)">${initials(u.name)}</text><text y="16" text-anchor="middle" font-size="11.5" fill="var(--muted)">${held} / ${tot}</text>`;
+  return `<svg viewBox="${-VBX} ${-VB} ${2*VBX} ${2*VB}" style="width:100%;max-width:1100px;display:block;margin:0 auto;font-family:inherit" role="img" aria-label="${esc(u.name)}'s skill tree">
+    <defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${defs}</defs>
+    ${bg}${edges}${nodes}${center}${labels}</svg>`;
+}
+
+/* ============ APPROVALS ============ */
+function renderApprovals(){
+  const u=me(), q=queueFor(u);
+  const recent=S.requests.filter(r=>(r.status==="approved"||r.status==="returned")&&canApprove(u,r.sid)).slice(-6).reverse();
+  const acc=pendingAccounts(), homeOpts=areaList().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
+  $("#main").innerHTML = `
+   <h2>New account requests${acc.length?` (${acc.length})`:""}</h2>
+   <p class="muted">People who used "Create an NIS Skill account" on the sign-in page. Check they are an NIS intern or staff member, then approve. They sign in with their NIS username and the starter password.</p>
+   <div class="grid" style="margin-bottom:22px">${acc.length?acc.map(r=>`<div class="card req-card" style="border-left:4px solid var(--accent)">
+     <span class="av" style="width:40px;height:40px">${initials(r.name)}</span>
+     <div class="grow" style="min-width:220px"><b>${esc(r.name)}</b> <span class="muted">asked for an account</span><br>
+       <span class="muted" style="font-size:13px">NIS username: <b style="color:var(--ink)">${esc(r.username)}</b> · ${fmt(r.date)}</span>
+       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px">
+         <label>Role <select id="arRole${r.id}"><option value="intern">Intern</option><option value="admin">Staff</option></select></label>
+         <label>Home area <select id="arHome${r.id}"><option value="">None</option>${homeOpts}</select></label></div></div>
+     <div style="display:flex;gap:6px"><button class="btn ok" data-act="acctApprove" data-id="${r.id}">Approve</button><button class="btn" data-act="acctDecline" data-id="${r.id}">Decline</button></div></div>`).join("")
+     :'<div class="card empty">No new account requests.</div>'}</div>
+   <h2>Approval queue</h2><p class="muted">All areas. Any staff member can approve; requests in your primary areas${primaryAreas(u.id).length?` (${primaryAreas(u.id).map(a=>esc(a.name)).join(", ")})`:""} are listed first. Approve after you observe the person in person.</p>
+   <div class="grid">${q.length?q.map(r=>{const sk=SKILLS[r.sid],p=person(r.pid);return `<div class="card req-card">
+     <span class="av" style="width:40px;height:40px">${initials(p.name)}</span>
+     <div class="grow" style="min-width:220px"><b>${esc(p.name)}</b> <span class="muted">requested</span> <a href="#" data-open="${sk.id}">${esc(sk.name)}</a><br>
+       <span class="pill ${sk.tier}">${TIER_NAME[sk.tier]}</span><span class="pill">${esc(AREAS[sk.area].name)}</span><span class="pill">${sk.kind==="cap"?"Capstone":sk.kind==="req"?"Required":"Elective"}</span> <span class="muted" style="font-size:12px">${fmt(r.date)}</span>
+       <div style="margin-top:8px"><input id="note${r.id}" placeholder="Note (optional, shown if returned)" style="width:100%;max-width:420px"></div></div>
+     <div style="display:flex;gap:6px"><button class="btn ok" data-act="approve" data-id="${r.id}">Approve</button><button class="btn" data-act="return" data-id="${r.id}">Return</button></div></div>`}).join(""):'<div class="card empty">No pending requests. Switch to an intern and request a sign-off to see one arrive here.</div>'}</div>
+   ${recent.length?`<h3 style="margin-top:20px">Recently reviewed</h3><div class="card"><table><tr><th>Person</th><th>Skill</th><th>Result</th><th>Note</th></tr>${recent.map(r=>`<tr><td>${esc(person(r.pid).name)}</td><td>${esc(SKILLS[r.sid].name)}</td><td>${r.status==="approved"?"Approved":"Returned"}</td><td class="muted">${esc(r.note||"")}</td></tr>`).join("")}</table></div>`:""}`;
+}
+
+/* ============ ADMIN ============ */
+let covArea="all";
+function areaStaffCard(){
+  const staff=PEOPLE.filter(p=>p.active&&isStaff(p)), areas=areaList();
+  return `<div class="card" style="margin-bottom:14px;overflow-x:auto"><div class="toolrow"><h3 style="margin:0">Area staff</h3><span class="muted" style="font-size:12px">Check who looks after each area. They are listed on the Skills tab, named on sign-off requests and suggested as "Ask" on profiles. Any staff member can still approve anything.</span></div>
+    <table class="heat"><tr><th>Staff</th>${areas.map(a=>`<th style="text-align:center">${esc(a.name)}</th>`).join("")}</tr>
+    ${staff.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${areas.map(a=>`<td class="c"><input type="checkbox" data-astaff="${a.id}" data-sp="${p.id}" ${(a.staff||[]).includes(p.id)?"checked":""} aria-label="${esc(p.name)} for ${esc(a.name)}"></td>`).join("")}</tr>`).join("")}
+    <tr><td class="muted">Staff per area</td>${areas.map(a=>{const n=areaStaff(a.id).length;return `<td class="c" style="${n?"":"color:var(--bad);font-weight:700"}">${n}</td>`}).join("")}</tr></table></div>`;
+}
+function renderAdmin(){
+  const all=liveSkills();
+  const flagged=all.filter(s=>holders(s.id).length<=1);
+  const risk=all.filter(s=>holders(s.id).length>1 && holdersAfter(s.id).length<=1);
+  const rows=all.filter(s=>covArea==="all"||s.area===covArea).map(s=>({s,n:holders(s.id).length,a:holdersAfter(s.id).length}))
+    .sort((x,y)=>(x.n<=1?0:x.a<=1?1:2)-(y.n<=1?0:y.a<=1?1:2) || x.n-y.n);
+  $("#main").innerHTML = `
+   <h2>Coverage & admin</h2><p class="muted">Studio-wide view. "Needs coverage" = held by 1 or fewer people. "At risk" = drops to 1 or fewer once people leaving within ${RISK_DAYS} days are gone.</p>
+   <div class="grid g4" style="margin-bottom:14px">
+     <div class="card stat"><div class="n">${S.certs.size}</div><div class="t">certifications held</div></div>
+     <div class="card stat"><div class="n" style="color:var(--bad)">${flagged.length}</div><div class="t">skills need coverage (of ${all.length})</div></div>
+     <div class="card stat"><div class="n" style="color:#b7791f">${risk.length}</div><div class="t">skills at risk from departures</div></div>
+     <div class="card stat"><div class="n">${S.requests.filter(r=>r.status==="requested").length}</div><div class="t">sign-offs waiting</div></div>
+   </div>
+   <div class="card" style="margin-bottom:14px;overflow-x:auto"><h3>Team capability snapshot</h3>
+     <table class="heat"><tr><th>Person</th>${areaList().map(a=>`<th style="text-align:center">${esc(a.name)}</th>`).join("")}</tr>
+     ${PEOPLE.filter(p=>p.active).map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted" style="font-size:11px">${ROLE_NAME[p.role]}${leaving(p)?' · <span style="color:var(--bad)">leaving '+fmt(p.end)+"</span>":""}</span></td>${areaList().map(a=>{const t=topTier(p.id,a.id);const n=liveSkills().filter(s=>s.area===a.id&&has(p.id,s.id)).length;return `<td class="c"><span class="chip ${t||"none"}">${t?TIER_NAME[t]:"-"}</span><div class="muted" style="font-size:11px">${n} skill${n===1?"":"s"}</div></td>`}).join("")}</tr>`).join("")}</table></div>
+   ${areaStaffCard()}
+   <div class="card" style="margin-bottom:14px;overflow-x:auto"><div class="toolrow"><h3 style="margin:0">Machine skill coverage</h3>
+     <select id="covArea"><option value="all">All areas</option>${areaList().map(a=>`<option value="${a.id}" ${covArea===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+     <table><tr><th>Skill</th><th>Area</th><th>Tier</th><th>Type</th><th>Holders now</th><th>After departures</th><th>Status</th></tr>
+     ${rows.map(({s,n,a})=>`<tr><td><a href="#" data-open="${s.id}">${esc(s.name)}</a></td><td>${esc(AREAS[s.area].name)}</td><td><span class="pill ${s.tier}">${TIER_NAME[s.tier]}</span></td><td>${s.kind==="cap"?"Capstone":s.kind==="req"?"Required":"Elective"}</td><td>${n}</td><td>${a}</td><td>${n<=1?'<span class="pill flag">Needs coverage</span>':a<=1?'<span class="pill risk">At risk</span>':'<span class="muted">OK</span>'}</td></tr>`).join("")}</table></div>
+   <div class="grid g2">
+     <div class="card"><h3>Admin override</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Grant or remove any skill, capstone or tier for anyone. Logged below.</div>
+       <div style="display:grid;gap:8px">
+        <select id="ovP">${PEOPLE.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+        <select id="ovA">${areaList().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>
+        <select id="ovS"></select>
+        <div style="display:flex;gap:6px"><button class="btn primary" data-act="ovGrant">Grant</button><button class="btn" data-act="ovRemove">Remove</button><button class="btn" data-act="ovTier">Grant whole tier</button></div>
+       </div></div>
+     <div class="card" style="overflow-x:auto"><h3>People</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Deactivated people drop out of coverage but keep their records.</div>
+       <table><tr><th>Name</th>${LIVE?"<th>Username</th>":""}<th>Role</th><th>Home area</th><th>End date</th><th>Active</th>${LIVE?"<th></th>":""}</tr>
+       ${PEOPLE.map(p=>`<tr style="${p.active?"":"opacity:.5"}"><td><input data-pname="${p.id}" value="${esc(p.name)}" style="width:140px;padding:3px 6px"></td>${LIVE?`<td class="muted">${esc(p.username||"")}</td>`:""}
+         <td><select data-prole="${p.id}" style="padding:3px 6px">${Object.keys(ROLE_NAME).map(r=>`<option value="${r}" ${r===p.role?"selected":""}>${ROLE_NAME[r]}</option>`).join("")}</select></td>
+         <td><select data-phome="${p.id}" style="padding:3px 6px">${areaList().map(a=>`<option value="${a.id}" ${a.id===p.home?"selected":""}>${esc(a.name)}</option>`).join("")}</select></td>
+         <td><input type="date" data-end="${p.id}" value="${p.end||""}" style="padding:3px 6px"></td>
+         <td><input type="checkbox" data-pactive="${p.id}" ${p.active?"checked":""} ${p.id===S.user?"disabled":""}></td>${LIVE?`<td>${p.id===S.user?"":`<button class="btn small" data-act="resetPw" data-p="${p.id}">Reset password</button>`}${p.mustChange?' <span class="pill">starter password</span>':""}</td>`:""}</tr>`).join("")}
+       </table>
+       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+         <input id="npName" placeholder="New person's name" style="flex:1;min-width:140px">${LIVE?`<input id="npUser" placeholder="NIS username" style="width:140px">`:""}
+         <select id="npRole">${Object.keys(ROLE_NAME).map(r=>`<option value="${r}" ${r==="intern"?"selected":""}>${ROLE_NAME[r]}</option>`).join("")}</select>
+         <select id="npHome">${areaList().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>
+         <button class="btn primary" data-act="addPerson">Add person</button></div>${LIVE?`<div class="muted" style="font-size:12px;margin-top:6px">New people sign in with their username and the starter password${CFG.forcePasswordChange===false?" and can change it any time with Change password":", then pick their own"}.</div>`:""}</div>
+   </div>
+   <div class="card" style="margin-top:14px"><h3>${LIVE?"Recent activity":"Activity log (this session)"}</h3>${S.log.length?`<table>${S.log.slice(0,15).map(l=>`<tr><td class="muted" style="width:110px">${fmt(l.date)}</td><td>${esc(l.text)}</td></tr>`).join("")}</table>`:'<div class="muted">No changes yet.</div>'}</div>`;
+  fillOvSkills();
+}
+function fillOvSkills(){
+  const a=$("#ovA")?.value; if(!a) return;
+  $("#ovS").innerHTML = TIERS.map(t=>`<optgroup label="${TIER_NAME[t]}">`+[...live(AREAS[a].tiers[t].req),...live(AREAS[a].tiers[t].el),AREAS[a].tiers[t].cap].map(id=>`<option value="${id}">${SKILLS[id].kind==="cap"?"Capstone: ":""}${esc(SKILLS[id].name)}</option>`).join("")+`</optgroup>`).join("");
+}
+
+/* ============ GROWTH OVER TIME (admin) ============ */
+const G = {people:null, slot:{}, from:null, to:null, area:"all", mode:"each", preset:"12m"};
+const MAX_SERIES = 8;
+const ymd = d=>isoLocal(d).slice(0,10);
+function initG(){ if(G.people) return; G.people=new Set(); PEOPLE.filter(p=>p.role==="intern"&&p.active).slice(0,4).forEach(p=>selectPerson(p.id)); setPreset("12m"); }
+function selectPerson(id){ if(G.people.has(id)) return true;
+  if(G.mode==="each" && G.people.size>=MAX_SERIES){ toast(`Up to ${MAX_SERIES} people in "Each person". Switch to "Combined total" for more.`); return false; }
+  G.people.add(id); const used=new Set(Object.values(G.slot)); for(let i=1;i<=MAX_SERIES;i++){ if(!used.has(i)){ G.slot[id]=i; break; } } return true; }
+function unselectPerson(id){ G.people.delete(id); delete G.slot[id]; }
+function setPreset(k){ G.preset=k; const f=new Date(today);
+  if(k==="90d") f.setDate(f.getDate()-90); else if(k==="6m") f.setMonth(f.getMonth()-6); else if(k==="12m") f.setFullYear(f.getFullYear()-1);
+  else { const first=S.events[0]?.at; if(first) f.setTime(toDate(first.slice(0,10)).getTime()); }
+  G.from=ymd(f); G.to=ymd(today); }
+const inArea = e=>G.area==="all"||SKILLS[e.sid]?.area===G.area;
+const rangeISO = ()=>[G.from+"T00:00:00", G.to+"T23:59:59"];
+function evFor(ids){ return S.events.filter(e=>ids.includes(e.pid)&&inArea(e)); }
+function countAt(evs,iso){ let n=0; evs.forEach(e=>{ if(e.at<=iso) n+=e.type==="earned"?1:-1; }); return n; }
+function stepSeries(evs){ const [fi,ti]=rangeISO(); const pts=[{t:toDate(G.from).getTime(),v:countAt(evs,fi)}];
+  evs.filter(e=>e.at>fi&&e.at<=ti).sort((a,b)=>a.at<b.at?-1:1).forEach(e=>pts.push({t:toDate(e.at).getTime(),v:pts[pts.length-1].v+(e.type==="earned"?1:-1)}));
+  pts.push({t:toDate(G.to).getTime()+864e5-1,v:pts[pts.length-1].v}); return pts; }
+function summaryFor(ids){ const evs=evFor(ids), [fi,ti]=rangeISO(), inR=evs.filter(e=>e.at>fi&&e.at<=ti);
+  const earned=inR.filter(e=>e.type==="earned"); const last=earned.length?earned.map(e=>e.at).sort().pop():null;
+  return {start:countAt(evs,fi), end:countAt(evs,ti), gained:earned.length, removed:inR.length-earned.length, tiers:earned.filter(e=>SKILLS[e.sid]?.kind==="cap").length, last}; }
+function growthSeries(){
+  const ids=[...G.people].filter(id=>person(id));
+  if(G.mode==="total") return ids.length?[{id:"total",name:`Combined (${ids.length} ${ids.length===1?"person":"people"})`,slot:1,pts:stepSeries(evFor(ids))}]:[];
+  return ids.map(id=>({id,name:person(id).name,slot:G.slot[id],pts:stepSeries(evFor([id]))}));
+}
+function niceStep(max){ const raw=Math.max(1,max)/5, p=Math.pow(10,Math.floor(Math.log10(raw))); return [1,2,5,10].map(m=>m*p).find(x=>x>=raw); }
+function growthChart(series){
+  const W=920,H=340,ml=46,mr=series.length<=4?150:20,mt=14,mb=34, t0=toDate(G.from).getTime(), t1=toDate(G.to).getTime()+864e5-1;
+  const maxV=Math.max(1,...series.flatMap(s=>s.pts.map(p=>p.v))), step=niceStep(maxV), top=Math.ceil(maxV/step)*step;
+  const X=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr), Y=v=>mt+(1-v/top)*(H-mt-mb);
+  let g="";
+  for(let v=0;v<=top;v+=step) g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  // month ticks
+  const months=[]; const d=new Date(toDate(G.from)); d.setDate(1); d.setMonth(d.getMonth()+1);
+  while(d.getTime()<=t1){ months.push(new Date(d)); d.setMonth(d.getMonth()+1); }
+  const every=Math.ceil(months.length/10)||1;
+  months.forEach((m,i)=>{ if(i%every) return; const x=X(m.getTime()); g+=`<line x1="${x}" x2="${x}" y1="${H-mb}" y2="${H-mb+4}" stroke="var(--muted)"/><text x="${x}" y="${H-mb+18}" text-anchor="middle" font-size="11" fill="var(--muted)">${m.toLocaleDateString(undefined,{month:"short"})}${m.getMonth()===0||i===0?" "+String(m.getFullYear()).slice(2):""}</text>`; });
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="var(--muted)" stroke-width="1"/>`;
+  let lines="", ends=[];
+  series.forEach(s=>{ let path=""; s.pts.forEach((p,i)=>{ const x=X(Math.max(t0,p.t)).toFixed(1), y=Y(p.v).toFixed(1); path+= i?` H${x} V${y}`:`M${x} ${y}`; });
+    lines+=`<path d="${path}" fill="none" stroke="var(--s${s.slot})" stroke-width="2" stroke-linejoin="round"/>`;
+    const last=s.pts[s.pts.length-1]; lines+=`<circle cx="${X(last.t)}" cy="${Y(last.v)}" r="4.5" fill="var(--s${s.slot})" stroke="var(--panel)" stroke-width="2"/>`;
+    ends.push({s,y:Y(last.v),v:last.v}); });
+  let labels="";
+  if(series.length<=4){ ends.sort((a,b)=>a.y-b.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<14) ends[i].y=ends[i-1].y+14;
+    ends.forEach(e=>labels+=`<text x="${W-mr+10}" y="${e.y+4}" font-size="12" fill="var(--ink)"><tspan font-weight="700">${e.v}</tspan> ${esc(e.s.name)}</text>`); }
+  return `<svg id="gSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Skills held over time">${g}${lines}${labels}
+    <line id="gCross" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>
+    <rect id="gHit" x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="transparent" data-geo="${[W,ml,mr,t0,t1].join(",")}"/></svg>`;
+}
+function renderGrowth(){
+  initG(); const ser=growthSeries(); G._ser=ser;
+  const groups=["intern","admin"].map(r=>({r,ps:PEOPLE.filter(p=>p.role===r)}));
+  const ids=[...G.people].filter(id=>person(id));
+  const rows=(G.mode==="total"&&ids.length?[{name:"Combined",id:null,sum:summaryFor(ids)}]:[]).concat(ids.map(id=>({name:person(id).name,id,sum:summaryFor([id])})));
+  const [fi,ti]=rangeISO();
+  const evs=S.events.filter(e=>ids.includes(e.pid)&&inArea(e)&&e.at>fi&&e.at<=ti).sort((a,b)=>a.at<b.at?1:-1);
+  $("#main").innerHTML = `
+   <h2>Growth over time</h2><p class="muted">Skills held over a time frame, from timestamped sign-offs. Pick people and a range; export CSVs for research.</p>
+   <div class="card" style="margin-bottom:14px;display:grid;gap:12px">
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+       <div class="seg">${[["90d","90 days"],["6m","6 months"],["12m","12 months"],["all","All time"]].map(([k,l])=>`<button class="${G.preset===k?"on":""}" data-preset="${k}">${l}</button>`).join("")}</div>
+       <label>From <input type="date" id="gFrom" value="${G.from}"></label>
+       <label>To <input type="date" id="gTo" value="${G.to}"></label>
+       <label>Area <select id="gArea"><option value="all">All areas</option>${areaList().map(a=>`<option value="${a.id}" ${G.area===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select></label>
+       <div class="seg">${[["each","Each person"],["total","Combined total"]].map(([k,l])=>`<button class="${G.mode===k?"on":""}" data-gmode="${k}">${l}</button>`).join("")}</div>
+     </div>
+     <div>${groups.map(gr=>`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="muted" style="font-size:12px;width:120px">${ROLE_NAME[gr.r]}s</span>
+        ${gr.ps.map(p=>{const on=G.people.has(p.id);return `<button class="pchip ${on?"on":""}" data-gp="${p.id}">${on&&G.mode==="each"?`<i style="background:var(--s${G.slot[p.id]})"></i>`:""}${esc(p.name)}${p.active?"":" (inactive)"}</button>`}).join("")}</div>`).join("")}
+       <div style="display:flex;gap:6px"><button class="btn small" data-gsel="interns">All interns</button><button class="btn small" data-gsel="clear">Clear</button></div></div>
+   </div>
+   <div class="card" style="margin-bottom:14px">
+     <div class="toolrow"><h3 style="margin:0">Skills held${G.area==="all"?"":" in "+esc(AREAS[G.area].name)}, ${fmt(G.from)} to ${fmt(G.to)}</h3>
+       ${G.mode==="each"&&ser.length>=2?`<div class="legend">${ser.map(s=>`<span><i style="background:var(--s${s.slot});border-color:var(--s${s.slot})"></i>${esc(s.name)}</span>`).join("")}</div>`:""}</div>
+     ${ser.length?`<div style="position:relative" id="gWrap">${growthChart(ser)}<div id="gTip" class="gtip" hidden></div></div>`:'<div class="empty">Select at least one person.</div>'}
+   </div>
+   <div class="card" style="margin-bottom:14px;overflow-x:auto">
+     <div class="toolrow"><h3 style="margin:0">Summary for this range</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="csvSummary">Download summary CSV</button><button class="btn small" data-act="csvEvents">Download all sign-off events CSV</button></div></div>
+     <table><tr><th>Person</th><th>Skills at start</th><th>Skills at end</th><th>Earned in range</th><th>Removed</th><th>Tiers earned</th><th>Last skill earned</th></tr>
+     ${rows.map(r=>`<tr><td>${r.id&&G.mode==="each"?`<i class="sw" style="background:var(--s${G.slot[r.id]})"></i>`:""}<b>${esc(r.name)}</b></td><td>${r.sum.start}</td><td>${r.sum.end}</td><td><b>+${r.sum.gained}</b></td><td>${r.sum.removed}</td><td>${r.sum.tiers}</td><td class="muted">${r.sum.last?fmtDT(r.sum.last):"none"}</td></tr>`).join("")}</table></div>
+   <div class="card" style="overflow-x:auto"><h3>Sign-offs in this range (${evs.length})</h3>
+     ${evs.length?`<table><tr><th>When</th><th>Person</th><th>Skill</th><th>Area</th><th>Tier</th><th>Event</th><th>By</th></tr>${evs.slice(0,60).map(e=>{const sk=SKILLS[e.sid];return `<tr><td class="muted">${fmtDT(e.at)}</td><td>${esc(person(e.pid)?.name||e.pid)}</td><td>${esc(sk?.name||e.sid)}${sk?.retired?' <span class="pill">retired</span>':""}</td><td>${esc(AREAS[sk?.area]?.name||"")}</td><td><span class="pill ${sk?.tier}">${TIER_NAME[sk?.tier]||""}</span></td><td>${e.type==="earned"?(sk?.kind==="cap"?"Earned tier":"Earned"):"Removed"}${e.source==="override"?" (override)":""}</td><td class="muted">${esc(person(e.by)?.name||e.by||"")}</td></tr>`}).join("")}</table>${evs.length>60?`<div class="muted" style="margin-top:6px;font-size:12px">Showing the newest 60. The CSV has all of them.</div>`:""}`:'<div class="muted">No sign-offs in this range.</div>'}</div>`;
+  hookGrowthHover();
+}
+function hookGrowthHover(){
+  const hit=$("#gHit"), svg=$("#gSvg"), tip=$("#gTip"), cross=$("#gCross"); if(!hit) return;
+  const [W,ml,mr,t0,t1]=hit.dataset.geo.split(",").map(Number);
+  const move=ev=>{ const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width; const t=t0+(sx-ml)/(W-ml-mr)*(t1-t0); if(t<t0||t>t1) return;
+    cross.setAttribute("x1",sx); cross.setAttribute("x2",sx); cross.setAttribute("visibility","visible");
+    const vals=G._ser.map(s=>{ let v=s.pts[0].v; s.pts.forEach(p=>{ if(p.t<=t) v=p.v; }); return {s,v}; }).sort((a,b)=>b.v-a.v);
+    tip.innerHTML=`<b>${new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</b>`+vals.map(o=>`<div><i style="background:var(--s${o.s.slot})"></i>${esc(o.s.name)} <b>${o.v}</b></div>`).join("");
+    tip.hidden=false; const px=ev.clientX-r.left; tip.style.left=Math.min(px+14, r.width-tip.offsetWidth-4)+"px"; tip.style.top="10px"; };
+  hit.addEventListener("mousemove",move); hit.addEventListener("mouseleave",()=>{ tip.hidden=true; cross.setAttribute("visibility","hidden"); });
+}
+function csvCell(v){ v=v==null?"":String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; }
+function download(name,rows){ const blob=new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+function csvSummary(){ const ids=[...G.people].filter(id=>person(id));
+  download(`nis-skill-growth-summary_${G.from}_to_${G.to}.csv`,[["person_id","name","role","home_area","active","expected_end","range_start","range_end","area_filter","skills_at_start","skills_at_end","earned_in_range","removed_in_range","tiers_earned_in_range","last_skill_earned"],
+    ...ids.map(id=>{const p=person(id),m=summaryFor([id]);return [p.id,p.name,p.role,AREAS[p.home]?.name||"",p.active,p.end||"",G.from,G.to,G.area==="all"?"all":AREAS[G.area].name,m.start,m.end,m.gained,m.removed,m.tiers,m.last||""];})]); }
+function csvEvents(){ download(`nis-skill-signoff-events_${ymd(today)}.csv`,[["timestamp","person_id","name","role","skill_id","skill_name","area","tier","skill_type","event","approved_by","source"],
+    ...S.events.map(e=>{const p=person(e.pid),sk=SKILLS[e.sid];return [e.at,e.pid,p?.name||"",p?.role||"",e.sid,sk?.name||"",AREAS[sk?.area]?.name||"",sk?.tier||"",sk?.kind==="cap"?"capstone":sk?.kind==="req"?"required":"elective",e.type,person(e.by)?.name||e.by||"",e.source];})]); }
+
+/* ============ EVENTS ============ */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),3200);}
+let busy=false;
+/* Run a change through the data layer (demo or live), reload shared data in live mode, then redraw. */
+async function run(fn, okMsg){
+  if(busy) return; busy=true; document.body.classList.add("busy");
+  try{ const out=await fn(); if(LIVE) await API.loadAll(); if(okMsg) toast(typeof okMsg==="function"?okMsg(out):okMsg); return out; }
+  catch(err){ toast(err?.message||String(err)); }
+  finally{ busy=false; document.body.classList.remove("busy"); renderUserSel(); render(); }
+}
+/* Friendly message after someone gains a skill */
+function celebrate(pid,sid,before){
+  const sk=SKILLS[sid], p=person(pid); if(!sk||!p||!has(pid,sid)) return null;
+  const after=progress(pid,sk.area,sk.tier);
+  if(sk.kind==="cap") return `Level up! ${p.name} earned ${AREAS[sk.area].name} ${TIER_NAME[sk.tier]}`;
+  if(!before.unlocked && after.unlocked && !after.earned) return `${p.name} unlocked the ${AREAS[sk.area].name} ${TIER_NAME[sk.tier]} capstone`;
+  return `${p.name} is now certified: ${sk.name}`;
+}
+const steps = txt=>txt.split("\n").map(x=>x.trim()).filter(Boolean);
+
+document.addEventListener("click",e=>{
+  const v=e.target.closest("[data-view]"); if(v){S.view=v.dataset.view;closeDrawer();render();return;}
+  const ar=e.target.closest("[data-area]"); if(ar){S.area=ar.dataset.area;closeDrawer();renderTree();return;}
+  const nd=e.target.closest(".node"); if(nd){S.selected=nd.dataset.sid;renderTree();renderDrawer();return;}
+  const op=e.target.closest("[data-open]"); if(op){e.preventDefault();const sk=SKILLS[op.dataset.open]; if(!sk) return; S.selected=sk.id;S.area=sk.area;render();return;}
+  const gp=e.target.closest("[data-gp]"); if(gp){ const id=gp.dataset.gp; G.people.has(id)?unselectPerson(id):selectPerson(id); return renderGrowth(); }
+  const pr=e.target.closest("[data-preset]"); if(pr){ setPreset(pr.dataset.preset); return renderGrowth(); }
+  const gm=e.target.closest("[data-gmode]"); if(gm){ G.mode=gm.dataset.gmode; if(G.mode==="each"){ [...G.people].slice(MAX_SERIES).forEach(unselectPerson); [...G.people].forEach(id=>{ if(!G.slot[id]){ const used=new Set(Object.values(G.slot)); for(let i=1;i<=MAX_SERIES;i++) if(!used.has(i)){G.slot[id]=i;break;} } }); } return renderGrowth(); }
+  const gs=e.target.closest("[data-gsel]"); if(gs){ [...G.people].forEach(unselectPerson); if(gs.dataset.gsel==="interns"){ const ins=PEOPLE.filter(p=>p.role==="intern"&&p.active); if(G.mode==="each"&&ins.length>MAX_SERIES){ G.mode="total"; toast("Switched to Combined total to include every intern"); } ins.forEach(p=>selectPerson(p.id)); } return renderGrowth(); }
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  if(b.tagName==="INPUT") return;
+  const u=me(), act=b.dataset.act, sid=S.selected;
+
+  // account
+  if(act==="signout") return API.signOut();
+  if(act==="pwForm") return renderChangePassword(false);
+
+  // simple UI toggles
+  if(act==="close") return closeDrawer();
+  if(act==="toggleEdit"){ S.edit=!S.edit; S.coverage=false; closeDrawer(); return; }
+  if(act==="csvSummary") return csvSummary();
+  if(act==="csvEvents") return csvEvents();
+
+  // learners
+  if(act==="acctApprove"){ const id=+b.dataset.id, r=S.accountReqs.find(x=>x.id===id); const role=$("#arRole"+id).value, home=$("#arHome"+id).value;
+    return run(()=>API.approveAccount(id,role,home), `${r?.name||"They"} can now sign in with "${r?.username||""}" and the starter password`); }
+  if(act==="acctDecline"){ const id=+b.dataset.id; if(!confirmInline(b,"Decline?")) return; return run(()=>API.declineAccount(id), "Request declined"); }
+  if(act==="selfAdd"){ const before=progress(u.id,SKILLS[sid].area,SKILLS[sid].tier); closeDrawer(); return run(()=>API.selfAdd(sid), ()=>celebrate(u.id,sid,before)||"Added to your skills"); }
+  if(act==="request") return run(()=>API.requestSignoff(sid), `Request sent to ${leadName(SKILLS[sid].area)}`);
+  if(act==="withdraw") return run(()=>API.withdraw(+b.dataset.id), "Request withdrawn");
+
+  // reviewers
+  if(act==="approve"||act==="return"){ const r=S.requests.find(x=>x.id==+b.dataset.id); if(!r) return; const note=($("#note"+r.id)?.value||"").trim();
+    const before=progress(r.pid,SKILLS[r.sid].area,SKILLS[r.sid].tier);
+    return run(()=>API.review(r.id, act==="approve", note), ()=> act==="approve" ? celebrate(r.pid,r.sid,before) : `Returned to ${person(r.pid).name}`); }
+
+  // admin overrides
+  const grantOne=(p,s)=>{ const before=progress(p,SKILLS[s].area,SKILLS[s].tier); return run(()=>API.grant(p,s), ()=>celebrate(p,s,before)); };
+  if(act==="grant"){ const p=$("#grantSel").value; if(p) return grantOne(p,sid); return; }
+  if(act==="remove"){ const p=b.dataset.p; return run(()=>API.revoke(p,sid), `Removed from ${person(p).name}`); }
+  if(act==="ovGrant"){ const p=$("#ovP").value,s=$("#ovS").value; if(has(p,s)) return toast("Already held"); return grantOne(p,s); }
+  if(act==="ovRemove"){ const p=$("#ovP").value,s=$("#ovS").value; if(!has(p,s)) return toast("Not held"); return run(()=>API.revoke(p,s), "Removed"); }
+  if(act==="ovTier"){ const p=$("#ovP").value, sk=SKILLS[$("#ovS").value]; return run(()=>API.grantTier(p,sk.area,sk.tier), `Granted all of ${AREAS[sk.area].name} ${TIER_NAME[sk.tier]}`); }
+  if(act==="resetPw"){ const p=person(b.dataset.p); if(!confirmInline(b,`Reset ${p.name}?`)) return; return run(()=>API.resetPassword(p.id), `${p.name} can sign in with the starter password again`); }
+
+  // tree editing
+  if(act==="add"){ const t=b.dataset.tier, kind=b.dataset.kind;
+    return run(()=>API.addSkill(S.area,t,kind)).then(id=>{ if(!id) return; S.selected=id; renderTree(); renderDrawer(); setTimeout(()=>{const n=$("#eName");n&&(n.focus(),n.select());},50); }); }
+  if(act==="saveSkill"){ const sk=SKILLS[sid]; const f={name:$("#eName").value.trim()||sk.name, desc:$("#eDesc").value.trim(), steps:steps($("#eSteps").value), time:$("#eTime").value.trim(), kind:$("#eKind")?.value||sk.kind, tier:$("#eTier")?.value||sk.tier};
+    closeDrawer(); return run(()=>API.saveSkill(sid,f), "Saved. Everyone's records now show the update."); }
+  if(act==="retire"){ const n=PEOPLE.filter(p=>has(p.id,sid)).length; closeDrawer(); return run(()=>API.setRetired(sid,true), `Retired. Kept on ${n} ${n===1?"person's record":"people's records"}.`); }
+  if(act==="restore") return run(()=>API.setRetired(b.dataset.sid,false), "Restored to the tree");
+  if(act==="dlCSV"){ b.closest("details")?.removeAttribute("open"); csvMine(u); return toast("Skills log downloaded (CSV)"); }
+  if(act==="dlPDF"){ b.closest("details")?.removeAttribute("open"); toast('In the print window, choose "Save as PDF"'); return setTimeout(()=>window.print(),300); }
+  if(act==="cert") return openCertificate(u,b.dataset.carea,b.dataset.ctier);
+  if(act==="areaColor") return run(()=>API.setAreaColor(S.area,b.dataset.color), "Area colour updated everywhere");
+  if(act==="saveArea") return run(()=>API.saveArea(S.area, $("#areaName").value.trim(), AREAS[S.area].lead), "Area saved");
+  if(act==="addArea"){ closeDrawer(); return run(()=>API.saveArea(null,"New area",u.id)).then(id=>{ if(id){ S.area=id; render(); toast("New area added. Rename it and add skills."); } }); }
+
+  // people
+  if(act==="addPerson"){ const name=$("#npName").value.trim(); const username=($("#npUser")?.value||"").trim(); if(!name) return toast("Enter a name first"); if(LIVE&&!username) return toast("Enter their NIS username");
+    return run(()=>API.addPerson({name,username,role:$("#npRole").value,home:$("#npHome").value}), `${name} added`); }
+});
+/* Two-click confirm on a button, no pop-up dialogs */
+function confirmInline(b,label){ if(b.dataset.armed){ return true; } b.dataset.armed="1"; const old=b.textContent; b.textContent=label+" Click again"; setTimeout(()=>{ delete b.dataset.armed; b.textContent=old; },3000); return false; }
+
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="userSel" && t.value==="__out"){ closeDrawer(); return renderLogin(); }
+  if(t.id==="userSel"){ S.user=t.value; const u=me(); S.area=u.home||S.area; closeDrawer(); render(); toast(`Now viewing as ${u.name} (${ROLE_NAME[u.role]})`); }
+  if(t.id==="covT"){ S.coverage=t.checked; renderTree(); }
+  if(t.id==="gFrom"||t.id==="gTo"){ G[t.id==="gFrom"?"from":"to"]=t.value; G.preset=null; if(G.from>G.to){ const x=G.from; G.from=G.to; G.to=x; } renderGrowth(); }
+  if(t.id==="gArea"){ G.area=t.value; renderGrowth(); }
+  if(t.id==="covArea"){ covArea=t.value; renderAdmin(); }
+  if(t.id==="ovA") fillOvSkills();
+  if(t.dataset.act==="interest") return run(()=>API.setInterest(S.selected,t.checked));
+  if(t.id==="areaColorPick") return run(()=>API.setAreaColor(S.area,t.value), "Area colour updated everywhere");
+  if(t.dataset.astaff){ const p=person(t.dataset.sp), a=AREAS[t.dataset.astaff]; return run(()=>API.setAreaStaff(a.id,p.id,t.checked), `${p.name} ${t.checked?"added to":"removed from"} ${a.name}`); }
+  if(t.dataset.rule) return run(()=>API.setRule(S.area,t.dataset.rule,Math.max(0,parseInt(t.value)||0)));
+  const pid=t.dataset.pname||t.dataset.prole||t.dataset.phome||t.dataset.pactive||t.dataset.end;
+  if(pid){ const p=person(pid); const f={name:p.name,role:p.role,home:p.home,end:p.end,active:p.active};
+    if(t.dataset.pname) f.name=t.value.trim()||p.name;
+    if(t.dataset.prole) f.role=t.value;
+    if(t.dataset.phome) f.home=t.value;
+    if(t.dataset.pactive) f.active=t.checked;
+    if(t.dataset.end) f.end=t.value||null;
+    return run(()=>API.updatePerson(pid,f), "Saved");
+  }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDrawer(); if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("node")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));} });
+
+</script>
+<script>
+/* NIS Skill Tree: "Suggested next skills" on My profile. Loads after app.js.
+   Three lenses, each shown as its own column so the reason for a pick stays visible:
+   1. Increase expertise: finish a level you have already started (horizontal growth).
+   2. From your list: skills you marked "I want to learn this".
+   3. Studio needs: skills few people hold, at a level that fits where you are.
+   Each lens shows its top pick plus up to two alternates. The three top picks never repeat. */
+
+/* Tuning knobs */
+const REC = {
+  COVERED: 3,            // a skill with this many holders who are staying counts as covered
+  NEED_WEIGHT: [30,20,10], // studio-needs weight for 0, 1, 2 staying holders
+  PER_LENS: 3            // top pick + alternates per lens
+};
+
+const recTierIdx = t=>TIERS.indexOf(t);
+function recTierStarted(pid,area,tier){ const T=AREAS[area].tiers[tier]; return [...live(T.req),...live(T.el)].some(s=>has(pid,s)); }
+function recAreaStarted(pid,area){ return TIERS.some(t=>recTierStarted(pid,area,t)||has(pid,AREAS[area].tiers[t].cap)); }
+function recCapsEarned(pid,area){ return TIERS.filter(t=>has(pid,AREAS[area].tiers[t].cap)).length; }
+function recLevel(sk){ return `${AREAS[sk.area].name} ${TIER_NAME[sk.tier]}`; }
+function recAsk(sk,pid){
+  const st=areaStaff(sk.area).filter(p=>p.id!==pid);
+  return st.length ? `Ask: ${st.map(p=>p.name).join(", ")}` : "Ask any NIS staff member.";
+}
+
+/* Skills this person could work on now: not held, not already requested, not retired,
+   and capstones only once they are unlocked. */
+function recCandidates(pid){
+  return liveSkills().filter(sk=>!has(pid,sk.id) && !pendingReq(pid,sk.id) &&
+    (sk.kind!=="cap" || progress(pid,sk.area,sk.tier).unlocked));
+}
+
+/* 1. Increase expertise */
+function recExpertise(pid,cands){
+  const out=[];
+  cands.forEach(sk=>{
+    const p=progress(pid,sk.area,sk.tier); if(p.earned) return;
+    const total=p.reqN+p.elN, done=p.r+p.e;
+    if(sk.kind==="cap"){ out.push({sk,score:100,why:`Every skill for ${recLevel(sk)} is done. This capstone earns the level.`}); return; }
+    if(!recTierStarted(pid,sk.area,sk.tier)) return;
+    if(sk.kind==="el" && p.e>=p.elN) return;          // electives for this level already covered
+    const left=Math.max(1,total-done);
+    out.push({sk,score:50+(total?done/total*40:0)+(sk.kind==="req"?5:0),
+      why:`You're ${done} of ${total} toward the ${recLevel(sk)} capstone. ${left} to go.`});
+  });
+  if(out.length) return out;
+  // Nothing in progress: step up a tier in an area where they have earned a level
+  cands.forEach(sk=>{
+    if(sk.kind!=="req") return;
+    const earned=recCapsEarned(pid,sk.area);
+    if(earned>0 && recTierIdx(sk.tier)===earned)
+      out.push({sk,score:30,why:`You've earned ${AREAS[sk.area].name} ${TIER_NAME[TIERS[earned-1]]}. This starts ${TIER_NAME[sk.tier]}.`});
+  });
+  if(out.length) return out;
+  // Brand new: required Bronze skills in their home area
+  const home=person(pid)?.home;
+  cands.forEach(sk=>{ if(sk.area===home && sk.tier==="bronze" && sk.kind==="req")
+    out.push({sk,score:10,why:`A good first skill in your home area, ${AREAS[home].name}.`}); });
+  return out;
+}
+
+/* 2. From your list */
+function recWishlist(pid,cands){
+  const ok=new Set(cands.map(s=>s.id)), out=[];
+  [...S.interests].filter(k=>k.startsWith(pid+"|")).map(k=>SKILLS[k.slice(pid.length+1)]).forEach(sk=>{
+    if(!sk || !ok.has(sk.id)) return;
+    const p=progress(pid,sk.area,sk.tier), started=recTierStarted(pid,sk.area,sk.tier);
+    const total=p.reqN+p.elN, teach=holders(sk.id).filter(x=>x.id!==pid).length;  // someone to learn from
+    out.push({sk,score:(started?20:0)+(total?(p.r+p.e)/total*20:0)+(teach?10:0)+(sk.kind==="req"?3:0)-recTierIdx(sk.tier),
+      why: started ? `On your list, and you've already started ${recLevel(sk)}.` : `On your list. It counts toward ${recLevel(sk)}.`});
+  });
+  return out;
+}
+
+/* 3. Studio needs */
+function recStudioNeeds(pid,cands){
+  const home=person(pid)?.home, out=[];
+  cands.forEach(sk=>{
+    if(sk.kind==="cap") return;
+    const stay=holdersAfter(sk.id).length, all=holders(sk.id).length;
+    if(stay>=REC.COVERED) return;
+    // fit: Bronze is open to anyone; higher tiers once you've earned the tier below or started this one
+    const ti=recTierIdx(sk.tier);
+    if(!(ti===0 || ti<=recCapsEarned(pid,sk.area) || recTierStarted(pid,sk.area,sk.tier))) return;
+    const why = all===0 ? "No one at NIS has this skill. Learning it fills a gap."
+      : stay===0 ? `Everyone who holds this leaves within ${RISK_DAYS} days.`
+      : `Only ${stay} ${stay===1?"person":"people"} can do this${all>stay?`, and ${all-stay} more leave soon`:""}.`;
+    out.push({sk,score:REC.NEED_WEIGHT[stay]+(sk.area===home?4:0)+(recAreaStarted(pid,sk.area)?3:0)+(sk.kind==="req"?2:0)-ti*2,why});
+  });
+  return out;
+}
+
+function recommend(pid){
+  const c=recCandidates(pid);
+  const pend=S.requests.filter(r=>r.pid===pid&&r.status==="requested"&&SKILLS[r.sid]).length;
+  const lenses=[
+    {title:"Increase expertise", list:recExpertise(pid,c),
+     empty: pend ? `You have ${pend} sign-off${pend===1?"":"s"} waiting. Once approved, your next step shows up here.`
+                 : "You've finished every level you started. Pick something new on the Skills tab."},
+    {title:"From your list", list:recWishlist(pid,c),
+     empty:'Your list is empty. Turn on "I want to learn this" on any skill and it shows up here.'},
+    {title:"Studio needs", list:recStudioNeeds(pid,c),
+     empty:"Every skill at your levels already has good coverage."}
+  ];
+  const used=new Set();
+  lenses.forEach(L=>{
+    L.list.sort((a,b)=>b.score-a.score || recTierIdx(a.sk.tier)-recTierIdx(b.sk.tier) || a.sk.name.localeCompare(b.sk.name));
+    L.picks=L.list.filter(x=>!used.has(x.sk.id)).slice(0,REC.PER_LENS);
+    if(L.picks[0]) used.add(L.picks[0].sk.id);
+  });
+  return lenses;
+}
+
+function recLensHTML(L,pid){
+  const top=L.picks[0];
+  if(!top) return `<div class="reclens"><div class="reck">${esc(L.title)}</div><div class="muted" style="font-size:13px">${esc(L.empty)}</div></div>`;
+  const sk=top.sk, kind=sk.kind==="req"?"Required":sk.kind==="el"?"Elective":"Capstone";
+  return `<div class="reclens" style="${acVars(sk.area)}">
+    <div class="reck">${esc(L.title)}</div>
+    <a href="#" class="recpick" data-open="${sk.id}"><span class="recname">${esc(sk.name)}</span>
+      <span class="recmeta"><span class="pill ${sk.tier}">${TIER_NAME[sk.tier]}</span><span class="recarea">${esc(AREAS[sk.area].name)}</span> · ${kind}</span></a>
+    <div class="recwhy">${esc(top.why)}</div>
+    <div class="muted" style="font-size:12px">${esc(recAsk(sk,pid))}</div>
+    ${L.picks.length>1?`<div class="recalso">Also: ${L.picks.slice(1).map(x=>`<a href="#" data-open="${x.sk.id}">${esc(x.sk.name)}</a>`).join(" · ")}</div>`:""}
+  </div>`;
+}
+function recCardHTML(pid){
+  return `<div class="card noprint" style="margin-bottom:18px">
+    <div class="toolrow"><h3 style="margin:0">Suggested next skills</h3><span class="muted" style="font-size:12px">Three ways to grow. Click a skill to see its steps and request sign-off.</span></div>
+    <div class="recgrid">${recommend(pid).map(L=>recLensHTML(L,pid)).join("")}</div></div>`;
+}
+
+</script>
+<script>
+/* NIS Skill Tree: data layer and sign-in.
+   DemoAPI keeps everything in the browser (sample data). LiveAPI talks to Supabase.
+   Both expose the same actions, so the screens in app.js don't care which one is running. */
+const CFG = window.NIS_CONFIG || {mode:"demo"};
+const LIVE = CFG.mode === "live";
+const sb = LIVE && window.supabase && CFG.supabaseUrl && CFG.supabaseAnonKey
+  ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+
+/* ============ DEMO (in-browser) ============ */
+const DemoAPI = {
+  async loadAll(){},
+  async signOut(){},
+  async requestSignoff(sid){ const u=me();
+    if(has(u.id,sid)) throw new Error("You already hold this skill.");
+    if(pendingReq(u.id,sid)) throw new Error("You already requested this sign-off.");
+    S.requests.push({id:reqSeq++,pid:u.id,sid,status:"requested",date:nowISO(),reviewer:null,note:""});
+    addLog(`${u.name} requested sign-off: ${SKILLS[sid].name}`); },
+  async withdraw(id){ const r=S.requests.find(x=>x.id===id); if(r) r.status="withdrawn"; },
+  async review(id,approve,note){ const u=me(), r=S.requests.find(x=>x.id===id);
+    if(!r||r.status!=="requested") throw new Error("That request was already handled.");
+    Object.assign(r,{reviewer:u.id,note,status:approve?"approved":"returned"});
+    if(approve) certify(r.pid,r.sid,u.id,"approval");
+    addLog(`${u.name} ${approve?"approved":"returned"} ${person(r.pid).name}: ${SKILLS[r.sid].name}`); },
+  async grant(pid,sid){ const u=me(); if(has(pid,sid)) return; certify(pid,sid,u.id,"override");
+    const r=pendingReq(pid,sid); if(r) Object.assign(r,{status:"approved",reviewer:u.id,note:"Granted by admin"});
+    addLog(`Override: ${u.name} granted ${person(pid).name} ${SKILLS[sid].name}`); },
+  async requestAccount(name,username){ name=String(name||"").trim(); username=String(username||"").trim().toLowerCase();
+    if(!name) throw new Error("Please enter your name.");
+    if(!/^[a-z0-9._-]{2,40}$/.test(username)) throw new Error("Usernames can use letters, numbers, dots, dashes and underscores (2 to 40 characters).");
+    if(PEOPLE.some(p=>(p.username||p.id)===username)) throw new Error("That username already has an account. Try signing in, or ask staff to reset your password.");
+    if(!S.accountReqs.some(r=>r.username===username&&r.status==="pending")) S.accountReqs.push({id:Math.max(0,...S.accountReqs.map(r=>r.id))+1,name,username,date:ymd(today),status:"pending"});
+    addLog(`${name} (${username}) asked for an account`); return {ok:true,emailed:false}; },
+  async approveAccount(id,role,home){ const r=S.accountReqs.find(x=>x.id===id); if(!r||r.status!=="pending") throw new Error("That request was already handled.");
+    const pid=newId("p"); PEOPLE.push({id:pid,name:r.name,username:r.username,role:role==="admin"?"admin":"intern",home:home||null,end:null,active:true});
+    Object.assign(r,{status:"approved",person:pid}); addLog(`${me().name} approved the account request from ${r.name} (${r.username})`); },
+  async declineAccount(id){ const r=S.accountReqs.find(x=>x.id===id); if(!r||r.status!=="pending") throw new Error("That request was already handled.");
+    r.status="declined"; addLog(`${me().name} declined the account request from ${r.name} (${r.username})`); },
+  async selfAdd(sid){ const u=me(); if(has(u.id,sid)) return; certify(u.id,sid,u.id,"self");
+    const r=pendingReq(u.id,sid); if(r) Object.assign(r,{status:"approved",reviewer:u.id,note:"Added by staff"});
+    addLog(`${u.name} added ${SKILLS[sid].name} to their own skills`); },
+  async revoke(pid,sid){ const u=me(); revoke(pid,sid,u.id); addLog(`Override: ${u.name} removed ${SKILLS[sid].name} from ${person(pid).name}`); },
+  async grantTier(pid,area,tier){ const u=me(), T=AREAS[area].tiers[tier];
+    [...live(T.req),...live(T.el),T.cap].forEach(s=>{ if(!has(pid,s)) grant(pid,s,u.id,"override",nowISO()); });
+    addLog(`Override: ${u.name} granted ${person(pid).name} all of ${AREAS[area].name} ${TIER_NAME[tier]}`); },
+  async setInterest(sid,on){ const k=key(me().id,sid); on?S.interests.add(k):S.interests.delete(k); },
+  async addSkill(area,tier,kind){ const a=AREAS[area], id=newId(area+"-"+tier);
+    SKILLS[id]={id,area,tier,kind,name:"New "+(kind==="req"?"required":"elective")+" skill",desc:"Describe what this skill covers.",steps:["Read the NIS procedure","Watch a certified holder do it","Do it with a holder watching","Request sign-off"],time:"About 1 hr"};
+    a.tiers[tier][kind].push(id); addLog(`${me().name} added a ${TIER_NAME[tier]} skill in ${a.name}`); return id; },
+  async saveSkill(sid,f){ const sk=SKILLS[sid], old=sk.name; Object.assign(sk,{name:f.name,desc:f.desc,steps:f.steps,time:f.time});
+    if(sk.kind!=="cap" && (f.kind!==sk.kind||f.tier!==sk.tier)){ const T=AREAS[sk.area].tiers; T[sk.tier][sk.kind]=T[sk.tier][sk.kind].filter(x=>x!==sid); T[f.tier][f.kind].push(sid); sk.kind=f.kind; sk.tier=f.tier; }
+    addLog(old!==sk.name?`${me().name} renamed "${old}" to "${sk.name}"`:`${me().name} edited "${sk.name}"`); },
+  async setRetired(sid,on){ const sk=SKILLS[sid]; sk.retired=on;
+    if(on) S.requests.forEach(r=>{ if(r.sid===sid&&r.status==="requested") Object.assign(r,{status:"returned",note:"Skill retired",reviewer:me().id}); });
+    addLog(`${me().name} ${on?"retired":"restored"} "${sk.name}"`); },
+  async setAreaStaff(area,pid,on){ const a=AREAS[area]; a.staff=(a.staff||[]).filter(x=>x!==pid); if(on) a.staff.push(pid);
+    addLog(`${me().name} ${on?"added":"removed"} ${person(pid).name} ${on?"to":"from"} ${a.name} staff`); },
+  async saveArea(id,name,lead){
+    if(!id){ id=newId("area"); AREAS[id]={id,name:name||"New area",lead,staff:lead?[lead]:[],tiers:{},rules:{bronze:{el:2},silver:{el:2},gold:{el:2}}};
+      TIERS.forEach(t=>{ const cid=id+"-"+t+"-cap"; SKILLS[cid]={id:cid,area:id,tier:t,kind:"cap",name:{bronze:"Teach the new area SOP",silver:"Lead an advanced workshop",gold:"Develop a new workshop"}[t],desc:"Describe the capstone.",steps:["Plan","Deliver with the area lead present","Request sign-off"],time:"TBD"}; AREAS[id].tiers[t]={req:[],el:[],cap:cid}; });
+      addLog(`${me().name} added a new area`); }
+    else { const a=AREAS[id]; a.name=name||a.name; a.lead=lead||null; addLog(`${me().name} updated area ${a.name}`); }
+    return id; },
+  async setAreaColor(area,hex){ AREAS[area].color=hex; addLog(`${me().name} set the ${AREAS[area].name} colour to ${hex}`); },
+  async setRule(area,tier,n){ AREAS[area].rules[tier].el=n; addLog(`${me().name} set ${AREAS[area].name} ${TIER_NAME[tier]} to need ${n} electives`); },
+  async addPerson(f){ PEOPLE.push({id:newId("p"),name:f.name,role:f.role,home:f.home,end:null,active:true}); addLog(`${me().name} added ${f.name}`); },
+  async updatePerson(pid,f){ if(pid===S.user && (f.role!=="admin"||!f.active)) throw new Error("You cannot remove your own staff access.");
+    Object.assign(person(pid),{name:f.name,role:f.role,home:f.home,end:f.end,active:f.active}); },
+  async resetPassword(){ throw new Error("Passwords only exist on the live site."); }
+};
+
+/* ============ LIVE (Supabase) ============ */
+async function rpc(fn,args){ const {data,error}=await sb.rpc(fn,args); if(error) throw new Error(error.message); return data; }
+async function fetchAll(table,order){ let out=[]; for(let from=0;;from+=1000){
+  const {data,error}=await sb.from(table).select("*").order(order,{ascending:true}).range(from,from+999);
+  if(error) throw new Error(error.message); out=out.concat(data); if(data.length<1000) return out; } }
+async function manageUsers(body){ const {data,error}=await sb.functions.invoke("manage-users",{body});
+  if(error){
+    if(error.name==="FunctionsFetchError"||/failed to send/i.test(error.message))
+      throw new Error('Couldn\'t reach the "manage-users" function. In Supabase > Edge Functions, check it is deployed with exactly that name and that "Verify JWT" is turned off.');
+    let msg=error.message; try{ const j=await error.context.json(); msg=j.error||msg; }catch(_){} throw new Error(msg); }
+  if(data&&data.error) throw new Error(data.error); return data; }
+const toLocal = ts=>ts?isoLocal(new Date(ts)):null;
+let lastLoad=0;
+
+const LiveAPI = {
+  async loadAll(){
+    const [areas,rules,skills,people,certs,events,requests,interests,log]=await Promise.all([
+      fetchAll("areas","sort"),fetchAll("tier_rules","area"),fetchAll("skills","sort"),fetchAll("people","name"),
+      fetchAll("certifications","at"),fetchAll("events","id"),fetchAll("requests","id"),fetchAll("interests","person"),
+      sb.from("activity_log").select("*").order("id",{ascending:false}).limit(50)]);
+    Object.keys(AREAS).forEach(k=>delete AREAS[k]); Object.keys(SKILLS).forEach(k=>delete SKILLS[k]); PEOPLE.length=0;
+    areas.forEach(a=>{ AREAS[a.id]={id:a.id,name:a.name,lead:a.lead,staff:[],color:a.color||null,tiers:{},rules:{}}; TIERS.forEach(t=>{ AREAS[a.id].tiers[t]={req:[],el:[],cap:null}; AREAS[a.id].rules[t]={el:2}; }); });
+    // area staff (supabase/10_area_staff.sql); before that script is run, fall back to the old single lead
+    try{ const {data,error}=await sb.from("area_staff").select("*"); if(error) throw error;
+      data.forEach(r=>{ if(AREAS[r.area]) AREAS[r.area].staff.push(r.person); }); }
+    catch(_){ Object.values(AREAS).forEach(a=>{ if(a.lead) a.staff=[a.lead]; }); }
+    rules.forEach(r=>{ if(AREAS[r.area]) AREAS[r.area].rules[r.tier]={el:r.electives_needed}; });
+    skills.forEach(s=>{ const T=AREAS[s.area]?.tiers[s.tier]; if(!T) return;
+      SKILLS[s.id]={id:s.id,area:s.area,tier:s.tier,kind:s.kind,name:s.name,desc:s.description,steps:Array.isArray(s.steps)?s.steps:[],time:s.est_time,retired:s.retired};
+      if(s.kind==="cap") T.cap=s.id; else T[s.kind].push(s.id); });
+    Object.values(AREAS).forEach(a=>{ if(TIERS.some(t=>!a.tiers[t].cap)) delete AREAS[a.id]; });   // skip areas missing a capstone
+    people.forEach(p=>PEOPLE.push({id:p.id,name:p.name,role:p.role,home:p.home_area,end:p.end_date,active:p.active,username:p.username,mustChange:p.must_change_password}));
+    S.certs=new Map(certs.map(c=>[key(c.person,c.skill),{by:c.approved_by,at:toLocal(c.at),source:c.source}]));
+    S.events=events.map(e=>({pid:e.person,sid:e.skill,type:e.type,at:toLocal(e.at),by:e.by,source:e.source}));
+    S.requests=requests.map(r=>({id:r.id,pid:r.person,sid:r.skill,status:r.status,date:toLocal(r.created_at),reviewer:r.reviewer,note:r.note}));
+    S.interests=new Set(interests.map(i=>key(i.person,i.skill)));
+    S.log=(log.data||[]).map(l=>({date:toLocal(l.at),text:l.text}));
+    try{ const {data,error}=await sb.from("account_requests").select("*").eq("status","pending").order("id"); if(error) throw error;
+      S.accountReqs=(data||[]).map(r=>({id:r.id,name:r.name,username:r.username,date:toLocal(r.created_at),status:r.status})); }catch(_){ S.accountReqs=[]; }
+    lastLoad=Date.now();
+  },
+  async signIn(username,password){ const email=`${username.trim().toLowerCase()}@${CFG.usernameDomain}`;
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error) throw new Error(/invalid/i.test(error.message)?"Username or password is incorrect.":error.message); return data.user.id; },
+  async signOut(){ await sb.auth.signOut(); S.user=null; renderLogin("You are signed out."); },
+  async changePassword(pw){ const {error}=await sb.auth.updateUser({password:pw}); if(error) throw new Error(error.message); await rpc("password_changed",{}); },
+  requestSignoff: sid=>rpc("request_signoff",{p_skill:sid}),
+  withdraw: id=>rpc("withdraw_request",{p_id:id}),
+  review: (id,approve,note)=>rpc("review_request",{p_id:id,p_approve:approve,p_note:note||""}),
+  grant: (pid,sid)=>rpc("grant_skill",{p_person:pid,p_skill:sid}),
+  selfAdd: (sid)=>rpc("add_own_skill",{p_skill:sid}),
+  revoke: (pid,sid)=>rpc("revoke_skill",{p_person:pid,p_skill:sid}),
+  grantTier: (pid,area,tier)=>rpc("grant_tier",{p_person:pid,p_area:area,p_tier:tier}),
+  setInterest: (sid,on)=>rpc("set_interest",{p_skill:sid,p_on:on}),
+  addSkill: (area,tier,kind)=>rpc("add_skill",{p_area:area,p_tier:tier,p_kind:kind}),
+  saveSkill: (sid,f)=>rpc("save_skill",{p_id:sid,p_name:f.name,p_desc:f.desc,p_steps:f.steps,p_time:f.time,p_kind:f.kind,p_tier:f.tier}),
+  setRetired: (sid,on)=>rpc("set_retired",{p_id:sid,p_retired:on}),
+  setAreaStaff: (area,pid,on)=>rpc("set_area_staff",{p_area:area,p_person:pid,p_on:on}),
+  saveArea: (id,name,lead)=>rpc("save_area",{p_id:id,p_name:name,p_lead:lead||null}),
+  // needs supabase/5_area_colors.sql (adds areas.color and set_area_color); until then the default colours are used
+  setAreaColor: (area,hex)=>rpc("set_area_color",{p_area:area,p_color:hex}),
+  setRule: (area,tier,n)=>rpc("set_rule",{p_area:area,p_tier:tier,p_n:n}),
+  addPerson: f=>manageUsers({action:"create",username:f.username,name:f.name,role:f.role,home_area:f.home||null}),
+  updatePerson: (pid,f)=>rpc("update_person",{p_id:pid,p_name:f.name,p_role:f.role,p_home:f.home||null,p_end:f.end||null,p_active:f.active}),
+  resetPassword: pid=>manageUsers({action:"reset",person_id:pid}),
+  // "Create an NIS Skill account": saved and emailed to staff by the request-account Edge Function (see supabase/9_...)
+  async requestAccount(name,username){ const {data,error}=await sb.functions.invoke("request-account",{body:{name,username}});
+    if(error){ if(error.name==="FunctionsFetchError"||/failed to send/i.test(error.message)) throw new Error("Couldn't send your request right now. Please ask NIS staff in person.");
+      let msg=error.message; try{ const j=await error.context.json(); msg=j.error||msg; }catch(_){} throw new Error(msg); }
+    if(data&&data.error) throw new Error(data.error); return data; },
+  approveAccount: (id,role,home)=>manageUsers({action:"approveRequest",request_id:id,role,home_area:home||null}),
+  declineAccount: id=>rpc("decline_account_request",{p_id:id})
+};
+const API = LIVE ? LiveAPI : DemoAPI;
+
+/* ============ SIGN-IN SCREENS (live only) ============ */
+function bare(html){ $("#nav").innerHTML=""; if(LIVE) $("#who").innerHTML=""; S.selected=null; $("#drawer").classList.remove("open"); $("#main").innerHTML=`<div style="max-width:420px;margin:40px auto">${html}</div>`; }
+function renderLogin(msg){
+  bare(`<form class="card" id="loginForm" style="display:grid;gap:12px">
+    <h2>Sign in</h2>
+    <div class="muted" style="font-size:13px">Use your NIS username. First time? Use the starter password your supervisor gave you.</div>
+    ${msg?`<div class="card" style="padding:10px;font-size:13px">${esc(msg)}</div>`:""}
+    <label>Username<br><input id="lgUser" autocomplete="username" style="width:100%" required></label>
+    <label>Password<br><input id="lgPw" type="password" autocomplete="current-password" style="width:100%" required></label>
+    <button class="btn primary" type="submit">Sign in</button>
+    <div style="text-align:center;border-top:1px solid var(--line);padding-top:12px;font-size:13px">
+      <span class="muted">New to the skill tree?</span> <button class="btn small" type="button" id="toRequest">Create an NIS Skill account</button></div>
+  </form>`);
+  $("#lgUser").focus();
+  $("#toRequest").addEventListener("click",()=>renderRequestAccount());
+  $("#loginForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.target.querySelector("button"); btn.disabled=true; btn.textContent="Signing in…";
+    if(!LIVE) return renderLogin("This is the demo: signing in only works on the live site. Pick a person under \"Viewing as\" to continue.");
+    try{ const uid=await API.signIn($("#lgUser").value,$("#lgPw").value); await startSession(uid); }
+    catch(err){ renderLogin(err.message); } });
+}
+function renderRequestAccount(msg){
+  bare(`<form class="card" id="reqForm" style="display:grid;gap:12px">
+    <h2>Create an NIS Skill account</h2>
+    <div class="muted" style="font-size:13px">Tell us who you are. A staff member will check and approve your account, then you can sign in with your NIS username and the starter password from staff.</div>
+    ${msg?`<div class="card" style="padding:10px;font-size:13px;border-color:var(--bad)">${esc(msg)}</div>`:""}
+    <label>Your name<br><input id="rqName" autocomplete="name" style="width:100%" required maxlength="80"></label>
+    <label>NIS username<br><input id="rqUser" autocomplete="username" style="width:100%" required maxlength="40" pattern="[A-Za-z0-9._\\-]{2,40}" title="Letters, numbers, dots, dashes and underscores"></label>
+    <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Send request</button><button class="btn" type="button" id="rqBack">Back to sign in</button></div>
+  </form>`);
+  $("#rqName").focus();
+  $("#rqBack").addEventListener("click",()=>renderLogin());
+  $("#reqForm").addEventListener("submit",async e=>{ e.preventDefault(); const btn=e.target.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Sending…";
+    const name=$("#rqName").value, user=$("#rqUser").value;
+    try{ await API.requestAccount(name,user);
+      bare(`<div class="card" style="display:grid;gap:12px"><h2>Request sent</h2>
+        <p style="margin:0">Thanks, ${esc(name.trim())}. NIS staff have been told about your request for <b>${esc(user.trim().toLowerCase())}</b>.</p>
+        <p class="muted" style="margin:0;font-size:13px">Once a staff member approves it, sign in with your NIS username and the starter password they give you.${LIVE?"":" (Demo: this test copy never sends email; on the live site staff get one. Switch \"Viewing as\" to a staff member and open Approvals to see the request.)"}</p>
+        <div><button class="btn" type="button" id="rqDone">Back to sign in</button></div></div>`);
+      $("#rqDone").addEventListener("click",()=>renderLogin());
+    }catch(err){ renderRequestAccount(err.message); } });
+}
+function renderChangePassword(forced){
+  bare(`<form class="card" id="pwForm" style="display:grid;gap:12px">
+    <h2>${forced?"Choose your own password":"Change password"}</h2>
+    <div class="muted" style="font-size:13px">${forced?"You signed in with the starter password. Pick a new one only you know.":"Pick a new password."} At least 8 characters.</div>
+    <div id="pwMsg"></div>
+    <label>New password<br><input id="pw1" type="password" autocomplete="new-password" style="width:100%" required minlength="8"></label>
+    <label>Type it again<br><input id="pw2" type="password" autocomplete="new-password" style="width:100%" required minlength="8"></label>
+    <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Save password</button>${forced?"":`<button class="btn" type="button" id="pwCancel">Cancel</button>`}</div>
+  </form>`);
+  $("#pw1").focus();
+  if(!forced) $("#pwCancel").addEventListener("click",()=>{ renderUserSel(); render(); });
+  $("#pwForm").addEventListener("submit",async e=>{ e.preventDefault(); const a=$("#pw1").value, b=$("#pw2").value;
+    const say=m=>$("#pwMsg").innerHTML=`<div class="card" style="padding:10px;font-size:13px;border-color:var(--bad)">${esc(m)}</div>`;
+    if(a.length<8) return say("Use at least 8 characters."); if(a!==b) return say("The two passwords don't match.");
+    try{ await API.changePassword(a); await API.loadAll(); renderUserSel(); render(); toast("Password saved"); } catch(err){ say(err.message); } });
+}
+function renderSetupNeeded(){
+  bare(`<div class="card"><h2>Almost there</h2><p class="muted">This copy is set to live mode, but the Supabase address and key are missing from <b>js/config.js</b>. See SETUP-GUIDE.md, step 6.</p></div>`);
+}
+async function startSession(uid){
+  try{ await API.loadAll(); }catch(e){ return renderLogin("Could not load the skill tree: "+e.message); }
+  const u=person(uid);
+  if(!u){ await sb.auth.signOut(); return renderLogin("Your sign-in works, but you haven't been added to the skill tree yet. Ask an admin."); }
+  if(!u.active){ await sb.auth.signOut(); return renderLogin("Your account is deactivated. Ask an admin if this is a mistake."); }
+  S.user=u.id; S.area=(u.home&&AREAS[u.home])?u.home:(Object.keys(AREAS)[0]||null);
+  renderUserSel();
+  if(CFG.forcePasswordChange!==false && u.mustChange) return renderChangePassword(true);
+  render();
+}
+
+/* keep the details panel below the header so Sign out and the menu stay clickable */
+function fitHeader(){ const h=document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hdr",h.offsetHeight+"px"); }
+window.addEventListener("resize",fitHeader); new MutationObserver(fitHeader).observe(document.querySelector("header"),{childList:true,subtree:true});
+/* ============ START ============ */
+async function boot(){
+  fitHeader();
+  if(!LIVE){ seed(); renderUserSel(); S.area=me().home; render(); return; }
+  document.querySelector(".sample")?.remove();
+  if(!sb) return renderSetupNeeded();
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return renderLogin();
+  await startSession(session.user.id);
+  // pick up other people's changes when someone comes back to the tab
+  document.addEventListener("visibilitychange",async()=>{ if(document.visibilityState!=="visible"||!S.user||Date.now()-lastLoad<20000||(S.edit&&S.selected)) return;
+    try{ await API.loadAll(); renderUserSel(); render(); }catch(_){} });
+}
+boot();
+
+</script>
+</body>
+</html>
